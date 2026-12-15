@@ -22,8 +22,28 @@ plugins {
 // com.spotify.music, tested on OriginOS 7 / India) to install Echo under that package.
 val vivoIslandPackage = project.findProperty("vivoIslandPackage")?.toString()?.takeIf { it.isNotBlank() }
 
-// google-services.json only matches the default package, so skip Firebase for vivo builds.
-val hasGoogleServicesConfig = file("google-services.json").exists() && vivoIslandPackage == null
+val appApplicationId = vivoIslandPackage ?: "com.kuldeep.kdmusic"
+
+// Only apply the Firebase plugins when google-services.json actually contains a
+// client for this app's package (release and the ".debug" variant). The config
+// inherited from upstream Echo Music matches the old Echo package, not KD Music,
+// and applying the plugins with a mismatched config fails the build. Without a
+// matching config the app still builds and runs; Firebase analytics/crash
+// reporting stay disabled until a KD Music google-services.json is added.
+val googleServicesFile = file("google-services.json")
+val googleServicesPackages =
+  if (googleServicesFile.exists()) {
+    Regex(""""package_name"\s*:\s*"([^"]+)"""")
+      .findAll(googleServicesFile.readText())
+      .map { it.groupValues[1] }
+      .toSet()
+  } else {
+    emptySet()
+  }
+val hasGoogleServicesConfig =
+  vivoIslandPackage == null &&
+    appApplicationId in googleServicesPackages &&
+    "$appApplicationId.debug" in googleServicesPackages
 
 if (hasGoogleServicesConfig) {
   apply(plugin = "com.google.gms.google-services")
@@ -36,7 +56,7 @@ android {
   ndkVersion = "28.2.13676358"
 
   defaultConfig {
-    applicationId = vivoIslandPackage ?: "com.kuldeep.kdmusic"
+    applicationId = appApplicationId
     minSdk = 26
     targetSdk = 36
     versionCode = 174
