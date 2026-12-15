@@ -4,6 +4,8 @@
   <p><b>A modern Android music app with ad-free streaming, synced lyrics, offline playback, and an intuitive user experience.</b></p>
 </div>
 
+> **KD Music** — This fork is Kuldeep's rebranded build of Echo Music, based on the upstream [EchoMusicApp/Echo-Music](https://github.com/EchoMusicApp/Echo-Music) project and distributed under the same GPL-3.0 license. All credit for the original app goes to the Echo Music contributors.
+
 ---
 
 ## Achievements
