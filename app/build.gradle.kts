@@ -59,8 +59,8 @@ android {
     applicationId = appApplicationId
     minSdk = 26
     targetSdk = 36
-    versionCode = 174
-    versionName = "1.0.0"
+    versionCode = 175
+    versionName = "1.0.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
@@ -155,6 +155,9 @@ android {
       keyPassword = "android"
     }
     create("release") {
+      // CI decodes the PKCS12 keystore from secrets into keystore.jks;
+      // the extension does not match the format, so declare the type.
+      storeType = "PKCS12"
       val keystoreFile = rootProject.file("keystore.jks")
       if (keystoreFile.exists()) {
         storeFile = keystoreFile
