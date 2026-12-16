@@ -103,7 +103,6 @@ import echo.music.iad1tya.playback.smart.CrossmixPlanner
 import echo.music.iad1tya.playback.smart.CrossmixSettings
 import echo.music.iad1tya.playback.smart.CrossmixStyle
 import echo.music.iad1tya.constants.DisableLoadMoreWhenRepeatAllKey
-import echo.music.iad1tya.constants.DiscordTokenKey
 import echo.music.iad1tya.constants.DspReverbPresetKey
 import echo.music.iad1tya.constants.DspReverbRoomSizeKey
 import echo.music.iad1tya.constants.DspReverbWetKey
@@ -113,7 +112,6 @@ import echo.music.iad1tya.constants.DspSpatial8dSpeedKey
 import echo.music.iad1tya.constants.JioSaavnSourceEnabledKey
 import echo.music.iad1tya.data.sources.extra.ExtraAudioSources
 import echo.music.iad1tya.constants.EnableBitPerfectUsbDacKey
-import echo.music.iad1tya.constants.EnableDiscordRPCKey
 import echo.music.iad1tya.constants.EnableLastFMScrobblingKey
 import echo.music.iad1tya.constants.ForceOpusKey
 import echo.music.iad1tya.constants.HideExplicitKey
@@ -188,7 +186,6 @@ import echo.music.iad1tya.playback.queues.YouTubePlaylistQueue
 import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.playback.queues.filterExplicit
 import echo.music.iad1tya.playback.queues.filterVideoSongs
-import echo.music.iad1tya.ui.screens.settings.DiscordPresenceManager
 import echo.music.iad1tya.utils.CoilBitmapLoader
 import echo.music.iad1tya.utils.NetworkConnectivityObserver
 import echo.music.iad1tya.utils.PodcastProgress
@@ -898,10 +895,8 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
   // Holds the outgoing track's enhancer alive through the crossfade so its normalization
   // isn't stripped mid-fade (which would make a heavily-cut track jump louder as it fades).
   private var fadingLoudnessEnhancer: LoudnessEnhancer? = null
-  private var lastPresenceToken: String? = null
 
   private var lastPlaybackSpeed = 1.0f
-  private var discordUpdateJob: kotlinx.coroutines.Job? = null
 
   private var scrobbleManager: ScrobbleManager? = null
 
@@ -1158,7 +1153,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
               playbackState = player.playbackState,
             )
             if (!player.isPlaying) {
-              scope.launch(Dispatchers.IO) { DiscordPresenceManager.stop() }
             }
           }
           Intent.ACTION_SCREEN_ON -> {
@@ -1167,7 +1161,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
               playbackState = player.playbackState,
             )
             if (player.isPlaying) {
-              scope.launch { currentSong.value?.let { song -> ensurePresenceManager() } }
             }
           }
         }
@@ -1480,7 +1473,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         if (isConnected && player.isPlaying) {
           val mediaId = player.currentMetadata?.id
           if (mediaId != null) {
-            database.song(mediaId).first()?.let { song -> ensurePresenceManager() }
           }
         }
       }
@@ -4095,7 +4087,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     preloadUpcomingItems()
     setupLoudnessEnhancer()
 
-    discordUpdateJob?.cancel()
 
     scrobbleManager?.onSongStop()
     checkAndSubmitListenBrainzFinished()
@@ -4507,7 +4498,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
             Player.EVENT_MEDIA_ITEM_TRANSITION,
           )
       ) {
-        scope.launch { DiscordPresenceManager.stop() }
       }
     }
 
@@ -4517,7 +4507,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     ) {
       val mediaId = player.currentMetadata?.id
       if (mediaId != null) {
-        scope.launch { database.song(mediaId).first()?.let { song -> ensurePresenceManager() } }
       }
     }
 
@@ -4652,14 +4641,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     super.onPlaybackParametersChanged(playbackParameters)
     if (playbackParameters.speed != lastPlaybackSpeed) {
       lastPlaybackSpeed = playbackParameters.speed
-      discordUpdateJob?.cancel()
-
-      discordUpdateJob = scope.launch {
-        delay(1000)
-        if (player.playWhenReady && player.playbackState == Player.STATE_READY) {
-          currentSong.value?.let { song -> ensurePresenceManager() }
-        }
-      }
     }
   }
 
@@ -5348,63 +5329,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           durationMs = durationMs,
           positionMs = positionMs,
         )
-      }
-    }
-  }
-
-  private fun currentPresenceSong(): Song? {
-    val mediaId = player.currentMediaItem?.mediaId ?: return null
-    return runBlocking(Dispatchers.IO) { database.song(mediaId).firstOrNull() }
-  }
-
-  private fun ensurePresenceManager() {
-    if (DiscordPresenceManager.lastRpcStartTime != null && lastPresenceToken != null) {
-      if (
-        dataStore.get(EnableDiscordRPCKey, true) && dataStore.get(DiscordTokenKey, "").isNotBlank()
-      ) {
-        DiscordPresenceManager.restart()
-      }
-      return
-    }
-
-    scope.launch {
-      if (!dataStore.get(EnableDiscordRPCKey, true)) {
-        if (DiscordPresenceManager.lastRpcStartTime != null) {
-          try {
-            DiscordPresenceManager.stop()
-          } catch (_: Exception) {}
-          lastPresenceToken = null
-        }
-        return@launch
-      }
-
-      val key = dataStore.get(DiscordTokenKey, "")
-      if (key.isBlank()) {
-        if (DiscordPresenceManager.lastRpcStartTime != null) {
-          try {
-            DiscordPresenceManager.stop()
-          } catch (_: Exception) {}
-          lastPresenceToken = null
-        }
-        return@launch
-      }
-
-      if (DiscordPresenceManager.lastRpcStartTime != null && lastPresenceToken == key) {
-        return@launch
-      }
-
-      try {
-        DiscordPresenceManager.stop()
-        DiscordPresenceManager.start(
-          context = this@MusicService,
-          token = key,
-          songProvider = { currentPresenceSong() },
-          positionProvider = { player.currentPosition },
-          isPausedProvider = { !player.isPlaying },
-        )
-        lastPresenceToken = key
-      } catch (ex: Exception) {
-        Timber.tag(TAG).e(ex, "Failed to start presence manager")
       }
     }
   }
@@ -6133,7 +6057,6 @@ dataStore.get(JioSaavnSourceEnabledKey, true)
     if (dataStore.get(PersistentQueueKey, true)) {
       saveQueueToDisk()
     }
-    DiscordPresenceManager.stop()
     connectivityObserver.unregister()
     releaseWifiLock()
     abandonAudioFocus()
@@ -6155,7 +6078,6 @@ dataStore.get(JioSaavnSourceEnabledKey, true)
     playerEqProcessors.remove(player)?.let { dspController.removeAudioProcessor(it) }
 
     player.release()
-    discordUpdateJob?.cancel()
     scope.cancel()
     super.onDestroy()
   }
