@@ -112,15 +112,11 @@ import echo.music.iad1tya.constants.DspSpatial8dSpeedKey
 import echo.music.iad1tya.constants.JioSaavnSourceEnabledKey
 import echo.music.iad1tya.data.sources.extra.ExtraAudioSources
 import echo.music.iad1tya.constants.EnableBitPerfectUsbDacKey
-import echo.music.iad1tya.constants.EnableLastFMScrobblingKey
 import echo.music.iad1tya.constants.ForceOpusKey
 import echo.music.iad1tya.constants.HideExplicitKey
 import echo.music.iad1tya.constants.HideVideoSongsKey
 import echo.music.iad1tya.constants.HistoryDuration
 import echo.music.iad1tya.constants.IpVersionKey
-import echo.music.iad1tya.constants.LastFMSessionKey
-import echo.music.iad1tya.constants.LastFMUseNowPlaying
-import echo.music.iad1tya.constants.LastFMUseSendLikes
 import echo.music.iad1tya.constants.MediaSessionConstants
 import echo.music.iad1tya.constants.MediaSessionConstants.CommandToggleLike
 import echo.music.iad1tya.constants.MediaSessionConstants.CommandToggleRepeatMode
@@ -189,7 +185,6 @@ import echo.music.iad1tya.playback.queues.filterVideoSongs
 import echo.music.iad1tya.utils.CoilBitmapLoader
 import echo.music.iad1tya.utils.NetworkConnectivityObserver
 import echo.music.iad1tya.utils.PodcastProgress
-import echo.music.iad1tya.utils.ScrobbleManager
 import echo.music.iad1tya.utils.YTPlayerUtils
 import echo.music.iad1tya.utils.YTPlayerUtils.PlaybackData
 import echo.music.iad1tya.utils.dataStore
@@ -898,12 +893,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
   private var lastPlaybackSpeed = 1.0f
 
-  private var scrobbleManager: ScrobbleManager? = null
 
-  private var listenBrainzEnabled = false
-  private var listenBrainzToken = ""
-  private var listenBrainzCurrentStartTs: Long = 0L
-  private var listenBrainzCurrentMediaId: String? = null
 
   // Cached playback preferences kept in sync with DataStore.
   private var cachedRepeatMode: Int = REPEAT_MODE_OFF
@@ -1250,57 +1240,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
     playerInitialized.value = false
 
-    scrobbleManager = ScrobbleManager(scope)
-
-    scope.launch {
-      dataStore.data
-        .map {
-          (try {
-            it[EnableLastFMScrobblingKey]
-          } catch (e: Exception) {
-            null
-          }) ?: false
-        }
-        .distinctUntilChanged()
-        .collect { scrobbleManager?.enableScrobbling = it }
-    }
-    scope.launch {
-      dataStore.data
-        .map {
-          (try {
-            it[LastFMUseNowPlaying]
-          } catch (e: Exception) {
-            null
-          }) ?: false
-        }
-        .distinctUntilChanged()
-        .collect { scrobbleManager?.useNowPlaying = it }
-    }
-    scope.launch {
-      dataStore.data
-        .map {
-          (try {
-            it[LastFMUseSendLikes]
-          } catch (e: Exception) {
-            null
-          }) ?: false
-        }
-        .distinctUntilChanged()
-        .collect { scrobbleManager?.useSendLikes = it }
-    }
-    scope.launch {
-      dataStore.data
-        .map {
-          (try {
-            it[LastFMSessionKey]
-          } catch (e: Exception) {
-            null
-          })
-        }
-        .distinctUntilChanged()
-        .collect { sessionKey -> echo.music.iad1tya.utils.lastfm.LastFM.sessionKey = sessionKey }
-    }
-
     try {
       val nm = getSystemService(NotificationManager::class.java)
       nm?.createNotificationChannel(
@@ -1476,24 +1415,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           }
         }
       }
-    }
-
-    scope.launch {
-      dataStore.data
-        .map {
-          val listenBrainz = it[echo.music.iad1tya.constants.ListenBrainzEnabledKey] ?: false
-          val dataSaver = it[echo.music.iad1tya.constants.DataSaverEnabledKey] ?: false
-          if (dataSaver) false else listenBrainz
-        }
-        .distinctUntilChanged()
-        .collect { listenBrainzEnabled = it }
-    }
-
-    scope.launch {
-      dataStore.data
-        .map { it[echo.music.iad1tya.constants.ListenBrainzTokenKey] ?: "" }
-        .distinctUntilChanged()
-        .collect { listenBrainzToken = it }
     }
 
     var isFirstPreferredAddonEmit = true
@@ -4088,19 +4009,12 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     setupLoudnessEnhancer()
 
 
-    scrobbleManager?.onSongStop()
-    checkAndSubmitListenBrainzFinished()
 
     if (player.playWhenReady && player.playbackState == Player.STATE_READY) {
       val canonicalDur = (player.currentMetadata?.duration ?: 0) * 1000L
       val safeDur = if (canonicalDur > 0L) canonicalDur else player.duration
-      scrobbleManager?.onSongStart(player.currentMetadata, duration = safeDur)
       player.currentMediaItem?.mediaId?.let { mediaId ->
-        if (listenBrainzCurrentMediaId != mediaId) {
-          listenBrainzCurrentMediaId = mediaId
-          listenBrainzCurrentStartTs = System.currentTimeMillis()
         }
-        checkAndSubmitListenBrainzPlayingNow(mediaId)
       }
     }
 
@@ -4405,8 +4319,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     }
 
     if (playbackState == Player.STATE_IDLE || playbackState == Player.STATE_ENDED) {
-      scrobbleManager?.onSongStop()
-      checkAndSubmitListenBrainzFinished()
     }
   }
 
@@ -4540,21 +4452,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           trackedPlayStartTs = 0L
         }
       }
-      scrobbleManager?.onPlayerStateChanged(
-        player.isPlaying,
-        player.currentMetadata,
-        duration = safeDur,
-      )
 
       if (player.isPlaying) {
         player.currentMediaItem?.mediaId?.let { mediaId ->
-          if (listenBrainzCurrentMediaId != mediaId) {
-            checkAndSubmitListenBrainzFinished()
-            listenBrainzCurrentMediaId = mediaId
-            listenBrainzCurrentStartTs = System.currentTimeMillis()
-            scrobbleManager?.onSongStart(player.currentMetadata, duration = safeDur)
           }
-          checkAndSubmitListenBrainzPlayingNow(mediaId)
         }
       }
     }
@@ -5292,44 +5193,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       }
     } finally {
       isSilenceSkipping = false
-    }
-  }
-
-  private fun updateListenBrainz(
-    title: String,
-    artistNames: String,
-    releaseName: String,
-    durationMs: Long,
-    isFinished: Boolean,
-    startMs: Long = 0,
-    endMs: Long = 0,
-    positionMs: Long = 0,
-  ) {
-    val cleanToken = listenBrainzToken.trim()
-    if (!listenBrainzEnabled || cleanToken.isBlank()) return
-    scope.launch {
-      if (isFinished) {
-        echo.music.iad1tya.ui.screens.settings.ListenBrainzManager.submitFinished(
-          context = this@MusicService,
-          token = cleanToken,
-          title = title,
-          artistNames = artistNames,
-          releaseName = releaseName,
-          durationMs = durationMs,
-          startMs = startMs,
-          endMs = endMs,
-        )
-      } else {
-        echo.music.iad1tya.ui.screens.settings.ListenBrainzManager.submitPlayingNow(
-          context = this@MusicService,
-          token = cleanToken,
-          title = title,
-          artistNames = artistNames,
-          releaseName = releaseName,
-          durationMs = durationMs,
-          positionMs = positionMs,
-        )
-      }
     }
   }
 
@@ -9039,58 +8902,4 @@ dataStore.get(JioSaavnSourceEnabledKey, true)
       }
   }
 
-  private fun checkAndSubmitListenBrainzFinished() {
-    listenBrainzCurrentMediaId?.let { mediaId ->
-      val startTs = listenBrainzCurrentStartTs
-      if (startTs > 0) {
-        scope.launch {
-          val mediaMetadata = player.mediaItems.find { it.mediaId == mediaId }?.metadata
-          val dbSong = if (mediaMetadata == null) database.song(mediaId).firstOrNull() else null
-
-          val title = mediaMetadata?.title ?: dbSong?.song?.title ?: return@launch
-          val artistNames =
-            mediaMetadata?.artists?.joinToString(" & ") { it.name }
-              ?: dbSong?.artists?.joinToString(" & ") { it.name }
-              ?: ""
-          val releaseName = mediaMetadata?.album?.title ?: dbSong?.album?.title ?: ""
-          val durationMs =
-            mediaMetadata?.duration?.takeIf { it != -1 }?.times(1000L)
-              ?: dbSong?.song?.duration?.takeIf { it != -1 }?.times(1000L)
-              ?: 0L
-
-          updateListenBrainz(
-            title,
-            artistNames,
-            releaseName,
-            durationMs,
-            isFinished = true,
-            startMs = startTs,
-            endMs = System.currentTimeMillis(),
-          )
-        }
-      }
-    }
-    listenBrainzCurrentStartTs = 0L
-    listenBrainzCurrentMediaId = null
-  }
-
-  private fun checkAndSubmitListenBrainzPlayingNow(mediaId: String) {
-    scope.launch {
-      val mediaMetadata = player.mediaItems.find { it.mediaId == mediaId }?.metadata
-      val dbSong = if (mediaMetadata == null) database.song(mediaId).firstOrNull() else null
-
-      val title = mediaMetadata?.title ?: dbSong?.song?.title ?: return@launch
-      val artistNames =
-        mediaMetadata?.artists?.joinToString(" & ") { it.name }
-          ?: dbSong?.artists?.joinToString(" & ") { it.name }
-          ?: ""
-      val releaseName = mediaMetadata?.album?.title ?: dbSong?.album?.title ?: ""
-      val durationMs =
-        mediaMetadata?.duration?.takeIf { it != -1 }?.times(1000L)
-          ?: dbSong?.song?.duration?.takeIf { it != -1 }?.times(1000L)
-          ?: 0L
-
-      updateListenBrainz(title, artistNames, releaseName, durationMs, isFinished = false)
-    }
-  }
 }

@@ -11,7 +11,6 @@ import com.music.innertube.utils.completed
 import com.music.innertube.utils.parseCookieString
 import dagger.hilt.android.qualifiers.ApplicationContext
 import echo.music.iad1tya.constants.InnerTubeCookieKey
-import echo.music.iad1tya.constants.LastFMUseSendLikes
 import echo.music.iad1tya.constants.LastFullSyncKey
 import echo.music.iad1tya.constants.SYNC_COOLDOWN
 import echo.music.iad1tya.db.MusicDatabase
@@ -118,8 +117,6 @@ constructor(
   private val _syncState = MutableStateFlow(SyncState())
   val syncState: StateFlow<SyncState> = _syncState.asStateFlow()
 
-  private var lastfmSendLikes = false
-
   companion object {
     private const val MAX_RETRIES = 3
     private const val INITIAL_RETRY_DELAY_MS = 1000L
@@ -127,17 +124,6 @@ constructor(
   }
 
   init {
-    context.dataStore.data
-      .map {
-        (try {
-          it[LastFMUseSendLikes]
-        } catch (e: Exception) {
-          null
-        }) ?: false
-      }
-      .distinctUntilChanged()
-      .collectLatest(syncScope) { lastfmSendLikes = it }
-
     startProcessingQueue()
   }
 

@@ -2,6 +2,10 @@ package echo.music.iad1tya.utils.lastfm
 
 import echo.music.iad1tya.BuildConfig
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.serialization.kotlinx.json.json
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
@@ -55,9 +59,17 @@ open class RealLastFmTasteApi @Inject constructor() : LastFmTasteApi {
     isLenient = true
   }
 
-  protected open fun getHttpClient(): HttpClient = LastFM.getKtorClient()
+  private val client by lazy {
+    HttpClient(OkHttp) {
+      install(ContentNegotiation) { json(json) }
+      defaultRequest { url("https://ws.audioscrobbler.com/2.0/") }
+      expectSuccess = false
+    }
+  }
 
-  protected open fun getApiKey(): String = LastFM.getApiKey().ifBlank { BuildConfig.LASTFM_API_KEY }
+  protected open fun getHttpClient(): HttpClient = client
+
+  protected open fun getApiKey(): String = BuildConfig.LASTFM_API_KEY
 
   private fun asObjectList(element: JsonElement?): List<JsonObject> {
     return when (element) {
