@@ -848,12 +848,12 @@ private fun StoryHeader(
   ) {
     Image(
       painter = painterResource(R.drawable.ic_launcher_nobg),
-      contentDescription = "Echo Music",
+      contentDescription = "KD Music",
       colorFilter = ColorFilter.tint(tint),
       modifier = Modifier.size(22.dp),
     )
     Spacer(Modifier.width(8.dp))
-    Text("Echo Music", style = displayStyle(16.sp, 700, -0.02f), color = tint)
+    Text("KD Music", style = displayStyle(16.sp, 700, -0.02f), color = tint)
     Spacer(Modifier.width(8.dp))
     Row(
       Modifier.clip(CircleShape)
@@ -941,7 +941,7 @@ private fun InsufficientDataView(
     ) {
       Image(
         painter = painterResource(R.drawable.ic_launcher_nobg),
-        contentDescription = "Echo Music",
+        contentDescription = "KD Music",
         colorFilter = ColorFilter.tint(palette.accent),
         modifier = Modifier.size(64.dp),
       )

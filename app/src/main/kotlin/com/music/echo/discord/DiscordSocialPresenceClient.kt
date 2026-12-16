@@ -109,7 +109,7 @@ object DiscordSocialPresenceClient {
 
     val activityJson = JSONObject()
 
-    activityJson.put("name", activity.name ?: "Echo Music")
+    activityJson.put("name", activity.name ?: "KD Music")
     activityJson.put("type", activity.type.nativeValue)
 
     activity.details?.let { activityJson.put("details", it) }
