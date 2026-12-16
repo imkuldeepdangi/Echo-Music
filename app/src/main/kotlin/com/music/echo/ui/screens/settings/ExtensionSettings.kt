@@ -10,7 +10,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -22,7 +21,6 @@ import com.music.echo.extensions.ExtensionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.JioSaavnSourceEnabledKey
-import echo.music.iad1tya.constants.MonochromeSourceEnabledKey
 import echo.music.iad1tya.constants.PreferExtensionAudioKey
 import echo.music.iad1tya.constants.PreferredAudioAddonIdKey
 import echo.music.iad1tya.data.sources.extra.ExtraAudioSources
@@ -86,18 +84,15 @@ fun ExtensionSettingsScreen(
   viewModel: ExtensionSettingsViewModel = hiltViewModel(),
 ) {
   val addons by viewModel.addons.collectAsState()
-  var showDialog by remember { mutableStateOf(false) }
   val (preferExtensionAudio, onPreferExtensionAudioChange) =
     rememberPreference(key = PreferExtensionAudioKey, defaultValue = true)
   val (preferredAddonId, onPreferredAddonIdChange) =
     rememberPreference(key = PreferredAudioAddonIdKey, defaultValue = "")
   val (jioSaavnEnabled, onJioSaavnEnabledChange) =
-    rememberPreference(key = JioSaavnSourceEnabledKey, defaultValue = false)
-  val (monochromeEnabled, onMonochromeEnabledChange) =
-    rememberPreference(key = MonochromeSourceEnabledKey, defaultValue = false)
+    rememberPreference(key = JioSaavnSourceEnabledKey, defaultValue = true)
   val extraScope = rememberCoroutineScope()
   var extraSourceStatus by remember {
-    mutableStateOf("Tap to test JioSaavn & Monochrome reachability")
+    mutableStateOf("Tap to test JioSaavn reachability")
   }
   var preferredAddonMenuExpanded by remember { mutableStateOf(false) }
   val selectedAddon = addons.firstOrNull { it.id == preferredAddonId && it.enabled }
@@ -117,8 +112,6 @@ fun ExtensionSettingsScreen(
     )
     Spacer(Modifier.height(16.dp))
 
-    val uriHandler = LocalUriHandler.current
-
     Material3SettingsGroup(
       title = "Playback Priority",
       items =
@@ -135,24 +128,6 @@ fun ExtensionSettingsScreen(
               )
             },
             onClick = { onPreferExtensionAudioChange(!preferExtensionAudio) },
-          ),
-          Material3SettingsItem(
-            title = { Text("High Quality (320kbps) Music") },
-            description = { Text("Visit 320kbps.echomusic.fun for setup guide") },
-            icon = painterResource(R.drawable.ic_hq),
-            trailingContent = {
-              Icon(
-                painter = painterResource(R.drawable.navigate_next),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            },
-            onClick = {
-              try {
-                uriHandler.openUri("https://320kbps.echomusic.fun/")
-              } catch (_: Exception) {}
-            },
           ),
         ),
     )
@@ -179,30 +154,15 @@ fun ExtensionSettingsScreen(
             onClick = { onJioSaavnEnabledChange(!jioSaavnEnabled) },
           ),
           Material3SettingsItem(
-            title = { Text("Monochrome (Lossless FLAC)") },
-            description = { Text("Lossless FLAC fallback via Monochrome track servers") },
-            icon = painterResource(R.drawable.graphic_eq),
-            trailingContent = {
-              EchoSwitch(
-                checked = monochromeEnabled,
-                onCheckedChange = onMonochromeEnabledChange,
-                modifier = Modifier.scale(0.8f),
-              )
-            },
-            onClick = { onMonochromeEnabledChange(!monochromeEnabled) },
-          ),
-          Material3SettingsItem(
-            title = { Text("Test Extra Sources") },
+            title = { Text("Test JioSaavn") },
             description = { Text(extraSourceStatus) },
             icon = painterResource(R.drawable.sync),
             onClick = {
-              extraSourceStatus = "Testing JioSaavn & Monochrome..."
+              extraSourceStatus = "Testing JioSaavn..."
               extraScope.launch {
                 val saavn = ExtraAudioSources.testJioSaavn()
-                val mono = ExtraAudioSources.testMonochrome()
-                val saavnMsg = saavn.getOrElse { "JioSaavn: ${it.message ?: "offline"}" }
-                val monoMsg = mono.getOrElse { "Monochrome: ${it.message ?: "offline"}" }
-                extraSourceStatus = "$saavnMsg\n$monoMsg"
+                extraSourceStatus =
+                  saavn.getOrElse { "JioSaavn: ${it.message ?: "offline"}" }
               }
             },
           ),
@@ -341,43 +301,8 @@ fun ExtensionSettingsScreen(
       Spacer(Modifier.height(16.dp))
     }
 
-    Material3SettingsGroup(
-      title = "Add new",
-      items =
-        listOf(
-          Material3SettingsItem(
-            title = { Text("Add Custom Server") },
-            description = { Text("Configure a custom addon host") },
-            icon = painterResource(R.drawable.add),
-            onClick = { showDialog = true },
-          ),
-        ),
-    )
-
     Spacer(Modifier.height(32.dp))
 
-    if (showDialog) {
-      var name by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue("")) }
-      var url by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue("")) }
-
-      echo.music.iad1tya.ui.component.TextFieldDialog(
-        title = { Text("Add Extension") },
-        textFields = listOf("Name" to name, "Server URL" to url),
-        onTextFieldsChange = { index, value ->
-          if (index == 0) name = value
-          if (index == 1) url = value
-        },
-        onDismiss = { showDialog = false },
-        onDoneMultiple = { inputs ->
-          val finalName = inputs.getOrNull(0)?.trim() ?: ""
-          val finalUrl = inputs.getOrNull(1)?.trim() ?: ""
-          if (finalUrl.isNotBlank()) {
-            viewModel.addAddon(finalName, finalUrl)
-            showDialog = false
-          }
-        },
-      )
-    }
   }
   TopAppBar(
     title = { Text("Extension Sources") },

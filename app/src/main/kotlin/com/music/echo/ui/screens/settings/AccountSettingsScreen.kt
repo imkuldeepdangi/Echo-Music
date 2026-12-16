@@ -164,7 +164,16 @@ fun AccountSettingsScreen(
                     }
                     Column {
                       Text(
-                        text = account.name,
+                        text =
+                          if (
+                            account.name.isBlank() ||
+                              account.name == "Guest" ||
+                              account.name == "YouTube Music"
+                          ) {
+                            account.email.ifBlank { "KD Music User" }
+                          } else {
+                            account.name
+                          },
                         color =
                           if (account.cookie == innerTubeCookie) MaterialTheme.colorScheme.primary
                           else MaterialTheme.colorScheme.onSurface,
@@ -247,7 +256,10 @@ fun AccountSettingsScreen(
                       Spacer(modifier = Modifier.width(12.dp))
                     }
                     Text(
-                      text = if (isLoggedIn) accountName else "Log In",
+                      text =
+                        if (!isLoggedIn) "Log In"
+                        else if (accountName.isNotBlank() && accountName != "Guest") accountName
+                        else accountEmail.ifBlank { "KD Music User" },
                       color = MaterialTheme.colorScheme.primary,
                       style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
                     )

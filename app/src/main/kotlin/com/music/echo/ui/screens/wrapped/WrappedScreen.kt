@@ -952,7 +952,7 @@ private fun InsufficientDataView(
       Text("listening", style = accentStyle(40.sp), color = palette.accent)
       Spacer(Modifier.height(14.dp))
       Text(
-        "You've played ${state.songsPlayed} songs so far. Play at least ${state.minSongsRequired} to unlock your Echo Wrapped.",
+        "You've played ${state.songsPlayed} songs so far. Play at least ${state.minSongsRequired} to unlock your KD Wrapped.",
         style = bodyStyle(15.sp),
         color = Color.White.copy(alpha = 0.72f),
         textAlign = TextAlign.Center,

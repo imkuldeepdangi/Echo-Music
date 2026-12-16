@@ -682,7 +682,7 @@ suspend fun checkForUpdate(
       val targetTagName = targetRelease.getString("tag_name")
       val currentClean = currentVersion.removePrefix("b").removePrefix("v").trim()
       val targetClean = targetTagName.removePrefix("b").removePrefix("v").trim()
-      val shouldShow = currentClean != targetClean
+      val shouldShow = isNewerVersion(targetClean, currentClean)
 
       if (shouldShow) {
         val tagWithPrefix = targetRelease.getString("tag_name")

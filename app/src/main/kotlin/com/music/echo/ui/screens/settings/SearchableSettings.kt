@@ -1952,24 +1952,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/extensions",
         ),
         SearchableSetting(
-          "High Quality (320kbps) Music",
-          "Visit 320kbps.echomusic.fun for setup guide",
-          "Extensions",
-          "settings/extensions",
-        ),
-        SearchableSetting(
-          "Add Custom Server",
-          "Add a custom extension server",
-          "Extensions",
-          "settings/extensions",
-        ),
-        SearchableSetting(
-          "Add Extension",
-          "Add a new extension",
-          "Extensions",
-          "settings/extensions",
-        ),
-        SearchableSetting(
           "Extension Sources",
           "Manage extension sources",
           "Extensions",
@@ -2201,24 +2183,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "Extensions",
           "settings/extensions",
         ),
-        SearchableSetting(
-          "High Quality (320kbps) Music",
-          "Setup guide for 320kbps high quality extension playback",
-          "Extensions",
-          "settings/extensions",
-        ),
-        SearchableSetting(
-          "Add Custom Server",
-          "Configure a custom addon host repository",
-          "Extensions",
-          "settings/extensions",
-        ),
-        SearchableSetting(
-          "Add Extension",
-          "Install extension via repository URL",
-          "Extensions",
-          "settings/extensions",
-        ),
         // Ambient Mode
         SearchableSetting(
           "Ambient Display Settings",
@@ -2313,10 +2277,28 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/listening_summary",
         ),
         SearchableSetting(
-          "Echo Wrapped",
+          "KD Wrapped",
           "View your personalized music journey and listening story",
           "Listening Summary",
           "wrapped",
+        ),
+        SearchableSetting(
+          "App Updates",
+          "Check for a new KD Music version and download the update",
+          "System",
+          "settings/update",
+        ),
+        SearchableSetting(
+          "JioSaavn (AAC 320 kbps)",
+          "Fallback stream source for Indian and international tracks",
+          "Extensions",
+          "settings/extensions",
+        ),
+        SearchableSetting(
+          "Data Saver",
+          "Save mobile data; disables lyrics, videos and preloading",
+          "Player and audio",
+          "settings/player",
         ),
         SearchableSetting(
           "Changelog",

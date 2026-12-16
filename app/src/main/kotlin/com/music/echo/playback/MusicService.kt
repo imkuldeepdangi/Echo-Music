@@ -111,7 +111,6 @@ import echo.music.iad1tya.constants.DspSpatial8dDepthKey
 import echo.music.iad1tya.constants.DspSpatial8dEnabledKey
 import echo.music.iad1tya.constants.DspSpatial8dSpeedKey
 import echo.music.iad1tya.constants.JioSaavnSourceEnabledKey
-import echo.music.iad1tya.constants.MonochromeSourceEnabledKey
 import echo.music.iad1tya.data.sources.extra.ExtraAudioSources
 import echo.music.iad1tya.constants.EnableBitPerfectUsbDacKey
 import echo.music.iad1tya.constants.EnableDiscordRPCKey
@@ -5477,8 +5476,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           losslessFitsNetwork(lockedQuality)
       val hasExtraSources =
         runBlocking(Dispatchers.IO) {
-          dataStore.get(MonochromeSourceEnabledKey, false) ||
-            dataStore.get(JioSaavnSourceEnabledKey, false)
+dataStore.get(JioSaavnSourceEnabledKey, true)
         }
       val hasEnabledAddons =
         runBlocking(Dispatchers.IO) { extensionManager.hasEnabledAddons() } || hasExtraSources
@@ -5682,8 +5680,8 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
                     title = knownTitle,
                     artist = knownArtist,
                     durationMs = knownDuration,
-                    enableMonochrome = dataStore.get(MonochromeSourceEnabledKey, false),
-                    enableJioSaavn = dataStore.get(JioSaavnSourceEnabledKey, false),
+                    enableMonochrome = false,
+                    enableJioSaavn = dataStore.get(JioSaavnSourceEnabledKey, true),
                   )
               } else null
             if (extStream == null && canUseAddon && hasEnabledAddons && extensionManager.isPacing()) {
@@ -6490,8 +6488,8 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           .getOrDefault(false)
         val canUseAddon = !isDataSaver && (preferExtensionAudio || audioQuality.permitsAddons())
 
-        val monoEnabled = dataStore.get(MonochromeSourceEnabledKey, false)
-        val saavnEnabled = dataStore.get(JioSaavnSourceEnabledKey, false)
+        val monoEnabled = false
+        val saavnEnabled = dataStore.get(JioSaavnSourceEnabledKey, true)
         if (canUseAddon && (extensionManager.hasEnabledAddons() || monoEnabled || saavnEnabled)) {
           val extensionStream =
             (if (extensionManager.hasEnabledAddons()) {
@@ -8977,8 +8975,8 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
                   (preferExtensionAudio || effectivePreloadQuality.permitsAddons()) &&
                   addonAllowedFor(mediaId) &&
                   losslessFitsNetwork(effectivePreloadQuality)
-              val monoPreload = dataStore.get(MonochromeSourceEnabledKey, false)
-              val saavnPreload = dataStore.get(JioSaavnSourceEnabledKey, false)
+              val monoPreload = false
+              val saavnPreload = dataStore.get(JioSaavnSourceEnabledKey, true)
               val hasEnabledAddons = extensionManager.hasEnabledAddons() || monoPreload || saavnPreload
 
               // Try extension first

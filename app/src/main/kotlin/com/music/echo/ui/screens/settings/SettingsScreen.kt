@@ -160,11 +160,11 @@ fun SettingsScreen(
         ),
       )
     }
-    if (matches("echo wrapped", "wrapped", "replay")) {
+    if (matches("kd wrapped", "echo wrapped", "wrapped", "replay")) {
       add(
         Material3SettingsItem(
           icon = painterResource(R.drawable.ic_echo_wrapped),
-          title = { Text("Echo Wrapped") },
+          title = { Text("KD Wrapped") },
           description = { Text("Your year in sound & personal music recap") },
           onClick = { navController.navigate("wrapped") },
         ),
@@ -205,12 +205,12 @@ fun SettingsScreen(
         ),
       )
     }
-    if (matches("extensions", "audio sources", "monochrome", "jiosaavn", "flac", "lossless")) {
+    if (matches("extensions", "audio sources", "jiosaavn", "320kbps")) {
       add(
         Material3SettingsItem(
           icon = painterResource(R.drawable.extension),
           title = { Text("Extensions & Audio Sources") },
-          description = { Text("Manage audio addons, Monochrome FLAC & JioSaavn") },
+          description = { Text("Manage audio sources & JioSaavn 320 kbps") },
           onClick = { navController.navigate("settings/extensions") },
         ),
       )
@@ -310,7 +310,7 @@ fun SettingsScreen(
   }
 
   val systemItems = buildList {
-    if (matches(systemUpdateText, systemUpdateDesc)) {
+    if (matches(systemUpdateText, systemUpdateDesc, "app updates", "download update", "new version")) {
       add(
         Material3SettingsItem(
           isHighlighted = (highlightKey == systemUpdateText),
@@ -318,18 +318,19 @@ fun SettingsScreen(
             painterResource(
               if (isUpdateAvailable) R.drawable.ic_launcher_nobg else R.drawable.update,
             ),
-          title = { Text(systemUpdateText) },
-          description =
+          title = { Text("App Updates") },
+          description = {
             if (isUpdateAvailable) {
-              {
-                Text(
-                  text = stringResource(R.string.update_available),
-                  color = MaterialTheme.colorScheme.error,
-                )
-              }
+              Text(
+                text = "New version available — tap to download",
+                color = MaterialTheme.colorScheme.error,
+              )
             } else {
-              { Text(systemUpdateDesc) }
-            },
+              Text(
+                "Current version ${echo.music.iad1tya.BuildConfig.VERSION_NAME} — check for updates"
+              )
+            }
+          },
           onClick = { navController.navigate("settings/update") },
         ),
       )

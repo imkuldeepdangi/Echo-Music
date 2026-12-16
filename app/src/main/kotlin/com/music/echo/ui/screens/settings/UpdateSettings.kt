@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +37,8 @@ import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
 import echo.music.iad1tya.echomusic.component.UpdateInfoDialog
 import echo.music.iad1tya.echomusic.updater.autoClearOldApks
+import echo.music.iad1tya.echomusic.updater.checkForUpdate
+import echo.music.iad1tya.echomusic.updater.saveUpdateAvailableState
 import echo.music.iad1tya.echomusic.updater.getAutoUpdateCheckSetting
 import echo.music.iad1tya.echomusic.updater.getBetaUpdatesSetting
 import echo.music.iad1tya.echomusic.updater.getDownloadedApkCount
@@ -77,8 +80,29 @@ fun UpdateSettings(
   var apkCount by remember { mutableStateOf(getDownloadedApkCount(context)) }
   var showInfoDialog by remember { mutableStateOf(false) }
   var releaseNotes by remember { mutableStateOf<String?>(null) }
+  var isCheckingUpdate by remember { mutableStateOf(true) }
+  var latestVersion by remember { mutableStateOf<String?>(null) }
+  var latestApkUrl by remember { mutableStateOf<String?>(null) }
+  var latestApkSize by remember { mutableStateOf("") }
+  var newerVersionAvailable by remember { mutableStateOf(false) }
+  var updateCheckFailed by remember { mutableStateOf(false) }
 
   LaunchedEffect(Unit) {
+    checkForUpdate(
+      context = context,
+      onSuccess = { tag, isAvailable, _, size, _, _, _, apkUrl ->
+        isCheckingUpdate = false
+        newerVersionAvailable = isAvailable
+        latestVersion = tag
+        latestApkUrl = apkUrl
+        latestApkSize = size
+        saveUpdateAvailableState(context, isAvailable)
+      },
+      onError = {
+        isCheckingUpdate = false
+        updateCheckFailed = true
+      },
+    )
     autoClearOldApks(context)
     apkCount = getDownloadedApkCount(context)
 
@@ -116,37 +140,56 @@ fun UpdateSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = stringResource(R.string.app_updates_title),
+      title = "App Updates",
       items =
         listOf(
           Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.system_update)),
             icon = painterResource(R.drawable.update),
-            title = { Text(stringResource(R.string.system_update)) },
+            title = { Text("KD Music ${BuildConfig.VERSION_NAME}") },
             description = {
-              if (isUpdateAvailable) {
-                Text(
-                  text = "New update is available",
-                  color = androidx.compose.ui.graphics.Color.Red,
-                )
-              } else {
-                Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
-              }
+              Text(
+                when {
+                  isCheckingUpdate -> "Checking for updates…"
+                  updateCheckFailed -> "Could not check for updates. Check your connection."
+                  newerVersionAvailable ->
+                    "New version ${latestVersion ?: ""} is available" +
+                      if (latestApkSize.isNotBlank()) " (${latestApkSize} MB)" else ""
+                  else -> "You are on the latest version"
+                },
+                color =
+                  if (newerVersionAvailable) MaterialTheme.colorScheme.error
+                  else MaterialTheme.colorScheme.onSurfaceVariant,
+              )
             },
             onClick = {
-              context.safeOpenUri("https://github.com/imkuldeepdangi/Echo-Music/releases")
+              if (newerVersionAvailable && !latestApkUrl.isNullOrBlank()) {
+                context.safeOpenUri(latestApkUrl!!)
+              } else {
+                context.safeOpenUri("https://github.com/imkuldeepdangi/Echo-Music/releases")
+              }
             },
           ),
         ),
     )
 
-    Text(
-      text =
-        "To download updates, you will be redirected to our official site containing ads. This helps fund the app's development. Thank you for your support!",
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-    )
+    if (newerVersionAvailable && !latestApkUrl.isNullOrBlank()) {
+      Spacer(modifier = Modifier.height(12.dp))
+      Button(
+        onClick = { context.safeOpenUri(latestApkUrl!!) },
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Text("Download ${latestVersion ?: "update"}")
+      }
+      Text(
+        text = latestApkUrl!!,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+      )
+    }
+
+    Spacer(modifier = Modifier.height(16.dp))
 
     releaseNotes?.let { notes ->
       echo.music.iad1tya.ui.component.PreferenceGroupTitle(title = "What's New")
@@ -233,7 +276,7 @@ fun UpdateSettings(
   }
 
   TopAppBar(
-    title = { Text(stringResource(R.string.update_settings_title)) },
+    title = { Text("App Updates") },
     navigationIcon = {
       IconButton(onClick = navController::navigateUp, onLongClick = navController::backToMain) {
         Icon(painterResource(R.drawable.arrow_back), contentDescription = null)
