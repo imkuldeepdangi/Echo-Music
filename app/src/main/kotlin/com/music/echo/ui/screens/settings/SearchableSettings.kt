@@ -1432,7 +1432,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "Account",
       "settings/account",
     ),
-    SearchableSetting("Import from Spotify", null, "Backup & Restore", "settings/spotify_import"),
     SearchableSetting(
       "Import from local file",
       null,
@@ -1443,7 +1442,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting("Import 'csv' Playlist", null, "Backup & Restore", "settings/backup_restore"),
     SearchableSetting("Local Backup", null, "Backup & Restore", "settings/backup_restore"),
     SearchableSetting("Equalizer", null, "Player and audio", "settings/equalizer"),
-    SearchableSetting("Integrations", null, "Account", "settings/integrations"),
     SearchableSetting(
       "Listen Together",
       null,
@@ -1456,30 +1454,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       stringResource(R.string.version_desc),
       "System Update",
       "settings/update",
-    ),
-    SearchableSetting(
-      stringResource(R.string.discord_integration),
-      stringResource(R.string.discord_integration_desc),
-      "Account",
-      "settings/account",
-    ),
-    SearchableSetting(
-      stringResource(R.string.lastfm_integration),
-      stringResource(R.string.lastfm_integration_desc),
-      "Account",
-      "settings/account",
-    ),
-    SearchableSetting(
-      stringResource(R.string.listenbrainz_scrobbling),
-      stringResource(R.string.listenbrainz_scrobbling_desc),
-      "Account",
-      "settings/account",
-    ),
-    SearchableSetting(
-      stringResource(R.string.set_listenbrainz_token),
-      stringResource(R.string.set_listenbrainz_token_desc),
-      "Account",
-      "settings/account",
     ),
     SearchableSetting("Preload Next Song", null, "Player and audio", "settings/player"),
     SearchableSetting("Preload Limit", null, "Player and audio", "settings/player"),
@@ -1500,56 +1474,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     ),
     SearchableSetting("Hide volume slider", null, "Appearance › Player style", "settings/appearance/section/player"),
     SearchableSetting("Show codec on player", null, "Appearance › Player style", "settings/appearance/section/player"),
-    SearchableSetting(
-      stringResource(R.string.experiment_settings),
-      stringResource(R.string.experiment_settings_desc),
-      "Discord",
-      "settings/discord/experimental",
-    ),
-    SearchableSetting("Show Button 1", null, "Discord", "settings/discord/experimental"),
-    SearchableSetting("Button 1 Label", null, "Discord", "settings/discord/experimental"),
-    SearchableSetting("Button 1 URL Source", null, "Discord", "settings/discord/experimental"),
-    SearchableSetting("Button 1 Custom URL", null, "Discord", "settings/discord/experimental"),
-    SearchableSetting("Show Button 2", null, "Discord", "settings/discord/experimental"),
-    SearchableSetting("Button 2 Label", null, "Discord", "settings/discord/experimental"),
-    SearchableSetting("Button 2 URL Source", null, "Discord", "settings/discord/experimental"),
-    SearchableSetting("Button 2 Custom URL", null, "Discord", "settings/discord/experimental"),
-    SearchableSetting(
-      stringResource(R.string.enable_scrobbling),
-      stringResource(R.string.enable_scrobbling_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.lastfm_now_playing),
-      stringResource(R.string.lastfm_now_playing_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.last_fm_send_likes),
-      stringResource(R.string.last_fm_send_likes_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.scrobble_min_track_duration),
-      stringResource(R.string.scrobble_min_track_duration_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.scrobble_delay_percent),
-      stringResource(R.string.scrobble_delay_percent_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
-    SearchableSetting(
-      stringResource(R.string.scrobble_delay_minutes),
-      stringResource(R.string.scrobble_delay_minutes_desc),
-      "Last.fm",
-      "settings/lastfm",
-    ),
     SearchableSetting("Import", null, "Backup & Restore", "settings/backup_restore"),
     SearchableSetting(
       "DeepL ${stringResource(R.string.ai_api_key)}",
@@ -1564,85 +1488,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/ai",
     ),
     SearchableSetting("Supported Links", null, "Settings", "settings"),
-    SearchableSetting(
-      stringResource(R.string.refresh),
-      stringResource(R.string.refresh_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.activity_status),
-      stringResource(R.string.activity_status_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.platform_status),
-      stringResource(R.string.platform_status_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.discord_activity_name),
-      stringResource(R.string.discord_activity_name_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.discord_activity_details),
-      stringResource(R.string.discord_activity_details_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.discord_activity_state),
-      stringResource(R.string.discord_activity_state_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.discord_show_when_paused),
-      stringResource(R.string.discord_show_when_paused_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.discord_activity_type),
-      stringResource(R.string.discord_activity_type_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.large_image),
-      stringResource(R.string.large_image_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.large_image_custom_url),
-      stringResource(R.string.large_image_custom_url_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.small_image),
-      stringResource(R.string.small_image_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.small_image_custom_url),
-      stringResource(R.string.small_image_custom_url_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting(
-      stringResource(R.string.logout_confirm_title),
-      stringResource(R.string.logout_confirm_title_desc),
-      "Discord",
-      "settings/discord",
-    ),
-    SearchableSetting("Edit", null, "Discord", "settings/discord"),
     SearchableSetting(
       stringResource(R.string.automix),
       stringResource(R.string.automix_desc),
@@ -1952,16 +1797,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "Content",
       "settings/content",
     ),
-    SearchableSetting(
-      stringResource(R.string.discord),
-      stringResource(R.string.discord_integration_desc),
-      "Account",
-      "settings/account",
-    ),
     SearchableSetting("Add another account", null, "Account", "settings/account"),
-    SearchableSetting("Edit Discord Profile", null, "Discord", "settings/discord"),
-    SearchableSetting(stringResource(R.string.preview), null, "Discord", "settings/discord"),
-    SearchableSetting(stringResource(R.string.not_logged_in), null, "LastFM", "settings/lastfm"),
 
     // App Icon Settings
     SearchableSetting(
@@ -1977,64 +1813,8 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/appearance/app_icon",
     ),
 
-    // About Screen - Social & Support Links
-    SearchableSetting("Website", "Visit the Echo Music website", "About", "settings/about"),
-    SearchableSetting("Instagram", "Follow Echo Music on Instagram", "About", "settings/about"),
-    SearchableSetting("X (Twitter)", "Follow Echo Music on X", "About", "settings/about"),
-    SearchableSetting("Buy Me a Coffee", "Support the developer", "About", "settings/about"),
-    SearchableSetting("Patreon", "Support the developer on Patreon", "About", "settings/about"),
-    SearchableSetting("UPI", "Support the developer via UPI", "About", "settings/about"),
-    SearchableSetting("Discord", "Join the Echo Music community", "About", "settings/about"),
   ) +
     listOf(
-        SearchableSetting(
-          "Show Button 1",
-          "Show Button 1 in Discord Rich Presence",
-          "Discord RPC",
-          "settings/discord/experimental",
-        ),
-        SearchableSetting(
-          "Button 1 Label",
-          "Label for Button 1",
-          "Discord RPC",
-          "settings/discord/experimental",
-        ),
-        SearchableSetting(
-          "Button 1 URL Source",
-          "URL Source for Button 1",
-          "Discord RPC",
-          "settings/discord/experimental",
-        ),
-        SearchableSetting(
-          "Button 1 Custom URL",
-          "Custom URL for Button 1",
-          "Discord RPC",
-          "settings/discord/experimental",
-        ),
-        SearchableSetting(
-          "Show Button 2",
-          "Show Button 2 in Discord Rich Presence",
-          "Discord RPC",
-          "settings/discord/experimental",
-        ),
-        SearchableSetting(
-          "Button 2 Label",
-          "Label for Button 2",
-          "Discord RPC",
-          "settings/discord/experimental",
-        ),
-        SearchableSetting(
-          "Button 2 URL Source",
-          "URL Source for Button 2",
-          "Discord RPC",
-          "settings/discord/experimental",
-        ),
-        SearchableSetting(
-          "Button 2 Custom URL",
-          "Custom URL for Button 2",
-          "Discord RPC",
-          "settings/discord/experimental",
-        ),
         SearchableSetting(
           "Local Backup",
           "Create a local backup",
@@ -2044,12 +1824,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         SearchableSetting(
           "Import",
           "Import a local backup",
-          "Backup and Restore",
-          "settings/backup_restore",
-        ),
-        SearchableSetting(
-          "Import from Spotify",
-          "Import playlists from Spotify",
           "Backup and Restore",
           "settings/backup_restore",
         ),
@@ -2086,12 +1860,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         SearchableSetting(
           "Add another account",
           "Add a new account",
-          "Account",
-          "settings/account",
-        ),
-        SearchableSetting(
-          "Spotify",
-          "Connect to Spotify",
           "Account",
           "settings/account",
         ),
@@ -2525,19 +2293,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "Appearance",
           "settings/appearance/app_icon",
         ),
-        // Cloud & Self-Hosted Media Servers
-        SearchableSetting(
-          "Subsonic / Navidrome",
-          "Connect and sync your self-hosted Navidrome or Subsonic server",
-          "Account",
-          "settings/navidrome_login",
-        ),
-        SearchableSetting(
-          "Jellyfin",
-          "Connect and stream from your self-hosted Jellyfin media server",
-          "Account",
-          "settings/jellyfin_login",
-        ),
         // Extensions
         SearchableSetting(
           "Extensions",
@@ -2667,12 +2422,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "View your personalized music journey and listening story",
           "Listening Summary",
           "wrapped",
-        ),
-        SearchableSetting(
-          stringResource(R.string.recommendation_source_spotify),
-          stringResource(R.string.spotify_recommendation_login_required),
-          "Content",
-          "settings/content",
         ),
         SearchableSetting(
           "Changelog",

@@ -23,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,7 +57,6 @@ fun AccountSettingsScreen(
   val scrollState = androidx.compose.foundation.rememberScrollState()
 
   val context = LocalContext.current
-  val uriHandler = LocalUriHandler.current
 
   val (accountNamePref, _) = rememberPreference(AccountNameKey, "")
   val (accountEmail, _) = rememberPreference(AccountEmailKey, "")
@@ -67,10 +65,6 @@ fun AccountSettingsScreen(
   val (visitorData, _) = rememberPreference(VisitorDataKey, "")
   val (dataSyncId, _) = rememberPreference(DataSyncIdKey, "")
   val (savedAccountsJson, onSavedAccountsJsonChange) = rememberPreference(SavedAccountsKey, "[]")
-
-  val (listenBrainzEnabled, onListenBrainzEnabledChange) =
-    rememberPreference(ListenBrainzEnabledKey, false)
-  val (listenBrainzToken, onListenBrainzTokenChange) = rememberPreference(ListenBrainzTokenKey, "")
 
   val isLoggedIn = remember(innerTubeCookie) { "SAPISID" in parseCookieString(innerTubeCookie) }
   val (useLoginForBrowse, onUseLoginForBrowseChange) = rememberPreference(UseLoginForBrowse, true)
@@ -81,27 +75,9 @@ fun AccountSettingsScreen(
   val accountName by homeViewModel.accountName.collectAsState()
   val accountImageUrl by homeViewModel.accountImageUrl.collectAsState()
 
-  val cloudEntryPoint = remember {
-    dagger.hilt.android.EntryPointAccessors.fromApplication(
-      context.applicationContext,
-      com.music.echo.cloud.CloudEntryPoint::class.java,
-    )
-  }
-  val navidromeRepo = remember { cloudEntryPoint.navidromeRepository() }
-  val jellyfinRepo = remember { cloudEntryPoint.jellyfinRepository() }
-
-  val navidromeConnected by navidromeRepo.isLoggedInFlow.collectAsState()
-  val navidromeServer by navidromeRepo.serverUrlFlow.collectAsState()
-  val navidromeUser by navidromeRepo.usernameFlow.collectAsState()
-
-  val jellyfinConnected by jellyfinRepo.isLoggedInFlow.collectAsState()
-  val jellyfinServer by jellyfinRepo.serverUrlFlow.collectAsState()
-  val jellyfinUser by jellyfinRepo.usernameFlow.collectAsState()
-
   var showToken by remember { mutableStateOf(false) }
   var showTokenEditor by remember { mutableStateOf(false) }
   var showLogoutDialog by remember { mutableStateOf(false) }
-  var showListenBrainzTokenEditor by remember { mutableStateOf(false) }
 
   Scaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -404,105 +380,6 @@ fun AccountSettingsScreen(
         Spacer(modifier = Modifier.height(16.dp))
       }
 
-      Material3SettingsGroup(
-        scrollState = scrollState,
-        title = "Personal Cloud",
-        items =
-          listOf(
-            Material3SettingsItem(
-              icon = painterResource(R.drawable.ic_navidrome_md3),
-              title = { Text("Subsonic / Navidrome") },
-              description = {
-                Text(
-                  if (navidromeConnected)
-                    "Connected: ${navidromeServer ?: ""} (${navidromeUser ?: ""})"
-                  else "Stream lossless audio from your Subsonic/Navidrome server",
-                )
-              },
-              trailingContent =
-                if (navidromeConnected) {
-                  {
-                    Icon(
-                      painter = painterResource(R.drawable.check),
-                      contentDescription = "Connected",
-                      tint = MaterialTheme.colorScheme.primary,
-                      modifier = Modifier.size(20.dp),
-                    )
-                  }
-                } else null,
-              onClick = {
-                if (navidromeConnected) {
-                  navController.navigate("settings/navidrome_dashboard")
-                } else {
-                  navController.navigate("settings/navidrome_login")
-                }
-              },
-            ),
-            Material3SettingsItem(
-              icon = painterResource(R.drawable.ic_jellyfin),
-              title = { Text("Jellyfin") },
-              description = {
-                Text(
-                  if (jellyfinConnected)
-                    "Connected: ${jellyfinServer ?: ""} (${jellyfinUser ?: ""})"
-                  else "Direct bit-exact lossless streaming from Jellyfin media server",
-                )
-              },
-              trailingContent =
-                if (jellyfinConnected) {
-                  {
-                    Icon(
-                      painter = painterResource(R.drawable.check),
-                      contentDescription = "Connected",
-                      tint = MaterialTheme.colorScheme.primary,
-                      modifier = Modifier.size(20.dp),
-                    )
-                  }
-                } else null,
-              onClick = {
-                if (jellyfinConnected) {
-                  navController.navigate("settings/jellyfin_dashboard")
-                } else {
-                  navController.navigate("settings/jellyfin_login")
-                }
-              },
-            ),
-          ),
-      )
-
-      Spacer(modifier = Modifier.height(16.dp))
-
-      Material3SettingsGroup(
-        scrollState = scrollState,
-        title = stringResource(R.string.integrations),
-        items =
-          listOf(
-            Material3SettingsItem(
-              isHighlighted =
-                (highlightKey == "Spotify" ||
-                  highlightKey == "Integrations" ||
-                  highlightKey == stringResource(R.string.integrations)),
-              icon = painterResource(R.drawable.ic_spotify),
-              title = { Text("Spotify") },
-              description = { Text("Connect Spotify for recommendations") },
-              onClick = { navController.navigate("settings/spotify_import") },
-            ),
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.discord)),
-              icon = painterResource(R.drawable.discord),
-              title = { Text(stringResource(R.string.discord)) },
-              description = { Text(stringResource(R.string.discord_integration_desc)) },
-              onClick = { navController.navigate("settings/discord") },
-            ),
-            Material3SettingsItem(
-              isHighlighted = (highlightKey == stringResource(R.string.lastfm_integration)),
-              icon = painterResource(R.drawable.ic_lastfm),
-              title = { Text(stringResource(R.string.lastfm_integration)) },
-              description = { Text(stringResource(R.string.lastfm_integration_desc)) },
-              onClick = { navController.navigate("settings/lastfm") },
-            ),
-          ),
-      )
     }
 
     if (showTokenEditor) {
@@ -608,23 +485,6 @@ fun AccountSettingsScreen(
           modifier = Modifier.padding(bottom = 8.dp),
         )
       }
-    }
-
-    if (showListenBrainzTokenEditor) {
-      TextFieldDialog(
-        initialTextFieldValue = TextFieldValue(listenBrainzToken),
-        onDone = { data ->
-          onListenBrainzTokenChange(data)
-          showListenBrainzTokenEditor = false
-        },
-        onDismiss = { showListenBrainzTokenEditor = false },
-        singleLine = true,
-        maxLines = 1,
-        isInputValid = { it.isNotEmpty() },
-        extraContent = {
-          InfoLabel(text = stringResource(R.string.listenbrainz_scrobbling_description))
-        },
-      )
     }
 
     Spacer(Modifier.height(100.dp))
