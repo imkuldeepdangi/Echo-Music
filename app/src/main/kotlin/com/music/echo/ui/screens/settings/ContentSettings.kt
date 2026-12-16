@@ -46,7 +46,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -102,8 +101,6 @@ import echo.music.iad1tya.constants.ProxyUsernameKey
 import echo.music.iad1tya.constants.QuickPicks
 import echo.music.iad1tya.constants.QuickPicksKey
 import echo.music.iad1tya.constants.RandomizeHomeOrderKey
-import echo.music.iad1tya.constants.RecommendationSource
-import echo.music.iad1tya.constants.RecommendationSourceKey
 import echo.music.iad1tya.constants.SYSTEM_DEFAULT
 import echo.music.iad1tya.constants.ShowArtistBackgroundVideoKey
 import echo.music.iad1tya.constants.ShowArtistDescriptionKey
@@ -114,7 +111,6 @@ import echo.music.iad1tya.constants.ShowHomeHeroCarouselKey
 import echo.music.iad1tya.constants.ShowHomeMoodAndGenresKey
 import echo.music.iad1tya.constants.ShowMonthlyListenersKey
 import echo.music.iad1tya.constants.SponsorBlockEnabledKey
-import echo.music.iad1tya.constants.SpotifySpDcKey
 import echo.music.iad1tya.constants.SuggestionRegionKey
 import echo.music.iad1tya.constants.SuggestionRegionSlugToName
 import echo.music.iad1tya.constants.TopSize
@@ -133,7 +129,6 @@ import echo.music.iad1tya.utils.PlaybackLogManager
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
 import java.net.Proxy
-import kotlinx.coroutines.launch
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -146,20 +141,6 @@ fun ContentSettings(
   val scrollState = androidx.compose.foundation.rememberScrollState()
 
   val context = LocalContext.current
-  val scope = rememberCoroutineScope()
-
-  val (spotifySpDc) = rememberPreference(key = SpotifySpDcKey, defaultValue = "")
-  val (recommendationSource, onRecommendationSourceChange) =
-    rememberEnumPreference(
-      key = RecommendationSourceKey,
-      defaultValue = RecommendationSource.YOUTUBE,
-    )
-
-  LaunchedEffect(spotifySpDc, recommendationSource) {
-    if (spotifySpDc.isBlank() && recommendationSource == RecommendationSource.SPOTIFY) {
-      onRecommendationSourceChange(RecommendationSource.YOUTUBE)
-    }
-  }
 
   val (appLanguage, onAppLanguageChange) =
     rememberPreference(key = AppLanguageKey, defaultValue = SYSTEM_DEFAULT)
@@ -1131,40 +1112,6 @@ fun ContentSettings(
       title = stringResource(R.string.misc),
       items =
         listOf(
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.recommendation_source)),
-            icon = painterResource(R.drawable.explore_outlined),
-            title = { Text(stringResource(R.string.recommendation_source)) },
-            description = {
-              Text(
-                when (recommendationSource) {
-                  RecommendationSource.YOUTUBE ->
-                    stringResource(R.string.recommendation_source_youtube)
-                  RecommendationSource.SPOTIFY ->
-                    stringResource(R.string.recommendation_source_spotify)
-                },
-              )
-            },
-            onClick = {
-              if (recommendationSource == RecommendationSource.YOUTUBE) {
-                if (spotifySpDc.isBlank()) {
-                  // Cannot switch to Spotify if not logged in
-                  scope.launch {
-                    android.widget.Toast.makeText(
-                        context,
-                        R.string.spotify_recommendation_login_required,
-                        android.widget.Toast.LENGTH_LONG,
-                      )
-                      .show()
-                  }
-                } else {
-                  onRecommendationSourceChange(RecommendationSource.SPOTIFY)
-                }
-              } else {
-                onRecommendationSourceChange(RecommendationSource.YOUTUBE)
-              }
-            },
-          ),
           Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.randomize_home_order)),
             icon = painterResource(R.drawable.shuffle),

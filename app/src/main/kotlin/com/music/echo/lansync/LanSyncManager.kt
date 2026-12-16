@@ -14,9 +14,6 @@ import echo.music.iad1tya.constants.AccountChannelHandleKey
 import echo.music.iad1tya.constants.AccountEmailKey
 import echo.music.iad1tya.constants.AccountNameKey
 import echo.music.iad1tya.constants.InnerTubeCookieKey
-import echo.music.iad1tya.constants.SpotifyAccessTokenKey
-import echo.music.iad1tya.constants.SpotifySpDcKey
-import echo.music.iad1tya.constants.SpotifySpKeyKey
 import echo.music.iad1tya.db.MusicDatabase
 import echo.music.iad1tya.db.entities.PlaylistEntity
 import echo.music.iad1tya.db.entities.PlaylistSongMap
@@ -26,8 +23,6 @@ import echo.music.iad1tya.extensions.toMediaItem
 import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.playback.PlayerConnection
 import echo.music.iad1tya.playback.queues.ListQueue
-import echo.music.iad1tya.spotify.Spotify
-import echo.music.iad1tya.spotify.SpotifyAuth
 import echo.music.iad1tya.utils.PodcastProgress
 import echo.music.iad1tya.utils.dataStore
 import java.io.BufferedInputStream
@@ -178,7 +173,6 @@ class LanSyncManager private constructor(private val appContext: Context) {
     val lastSyncAtMs: Long = 0L,
     val accountStatus: String = "Not synced yet",
     val localPlaylistsStatus: String = "Not synced yet",
-    val spotifyPlaylistsStatus: String = "Not synced yet",
     val episodesStatus: String = "Not synced yet",
   )
 
@@ -1289,7 +1283,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
     )
   }
 
-  // --- 6-Digit Pairing & Full Account / Playlist / Spotify Sync ---
+  // --- 6-Digit Pairing & Full Account / Playlist Sync ---
 
   fun startPairing(peer: LanPeer) {
     pairingJob?.cancel()
@@ -1512,64 +1506,11 @@ class LanSyncManager private constructor(private val appContext: Context) {
             put("syncId", "local:${e.id}")
             put("title", e.name)
             e.thumbnailUrl?.let { put("thumbnail", it) }
-            put("isSpotify", false)
             put("updatedAtMs", now)
             put("tracks", tracksArr)
           },
         )
         localCount++
-      }
-    }
-
-    // 3. Spotify Playlists (if user is signed into Spotify)
-    val spotifyPlaylistsArr = JSONArray()
-    var spotifyCount = 0
-    val spDc = prefsData[SpotifySpDcKey].orEmpty()
-    val spKey = prefsData[SpotifySpKeyKey].orEmpty()
-    var spToken = prefsData[SpotifyAccessTokenKey].orEmpty()
-    if (spToken.isBlank() && spDc.isNotBlank()) {
-      spToken = SpotifyAuth.fetchAccessToken(spDc, spKey).getOrNull()?.accessToken.orEmpty()
-    }
-    if (spToken.isNotBlank()) {
-      Spotify.accessToken = spToken
-      val myPlaylists = runCatching {
-        Spotify.myPlaylists(limit = 50, offset = 0).getOrNull()?.items
-      }
-        .getOrNull()
-        .orEmpty()
-      for (sp in myPlaylists) {
-        val spTracks = runCatching {
-          Spotify.playlistTracks(sp.id, limit = 100, offset = 0).getOrNull()?.items
-        }
-          .getOrNull()
-          .orEmpty()
-        val tracksArr = JSONArray()
-        for (item in spTracks) {
-          val tr = item.track ?: continue
-          tracksArr.put(
-            trackToJson(
-              LanTrackDto(
-                videoId = "",
-                title = tr.name,
-                artist = tr.artists.joinToString(", ") { it.name },
-                album = tr.album?.name,
-                durationSec = (tr.durationMs / 1000L).toInt(),
-                thumbnail = tr.album?.images?.firstOrNull()?.url,
-              ),
-            ),
-          )
-        }
-        spotifyPlaylistsArr.put(
-          JSONObject().apply {
-            put("syncId", "spotify:${sp.id}")
-            put("title", sp.name)
-            sp.images.firstOrNull()?.url?.let { put("thumbnail", it) }
-            put("isSpotify", true)
-            put("updatedAtMs", now)
-            put("tracks", tracksArr)
-          },
-        )
-        spotifyCount++
       }
     }
 
@@ -1582,8 +1523,6 @@ class LanSyncManager private constructor(private val appContext: Context) {
             "Synced (${acctName.ifBlank { acctEmail.ifBlank { "Signed in" } }})"
           else "Not signed in",
         localPlaylistsStatus = "$localCount playlists sent",
-        spotifyPlaylistsStatus =
-          if (spToken.isNotBlank()) "$spotifyCount playlists sent" else "Spotify not connected",
         episodesStatus = "${eps.size} episodes",
       )
 
@@ -1593,7 +1532,6 @@ class LanSyncManager private constructor(private val appContext: Context) {
       put("sentAtMs", now)
       accountJson?.let { put("googleAccount", it) }
       put("localPlaylists", localPlaylistsArr)
-      put("spotifyPlaylists", spotifyPlaylistsArr)
       put("episodes", JSONArray().apply { eps.forEach { put(episodeToJson(it)) } })
     }
   }

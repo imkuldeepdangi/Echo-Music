@@ -42,7 +42,6 @@ import echo.music.iad1tya.ui.screens.playlist.BottomPlaylistScreen
 import echo.music.iad1tya.ui.screens.playlist.CachePlaylistScreen
 import echo.music.iad1tya.ui.screens.playlist.LocalPlaylistScreen
 import echo.music.iad1tya.ui.screens.playlist.OnlinePlaylistScreen
-import echo.music.iad1tya.ui.screens.playlist.SpotifyPlaylistDetailScreen
 import echo.music.iad1tya.ui.screens.playlist.TopPlaylistScreen
 import echo.music.iad1tya.ui.screens.recognition.RecognitionHistoryScreen
 import echo.music.iad1tya.ui.screens.recognition.RecognitionScreen
@@ -236,33 +235,6 @@ fun NavGraphBuilder.navigationBuilder(
     arguments = listOf(navArgument("playlistId") { type = NavType.StringType }),
   ) {
     OnlinePlaylistScreen(navController, scrollBehavior)
-  }
-
-  composable(
-    route = "spotify_playlist/{playlistId}?title={title}&cover={cover}",
-    arguments =
-      listOf(
-        navArgument("playlistId") { type = NavType.StringType },
-        navArgument("title") {
-          type = NavType.StringType
-          defaultValue = "Playlist"
-        },
-        navArgument("cover") {
-          type = NavType.StringType
-          defaultValue = ""
-        },
-      ),
-  ) { backStackEntry ->
-    val playlistId = backStackEntry.arguments?.getString("playlistId") ?: return@composable
-    val title = backStackEntry.arguments?.getString("title") ?: "Playlist"
-    val cover = backStackEntry.arguments?.getString("cover") ?: ""
-    SpotifyPlaylistDetailScreen(
-      navController = navController,
-      scrollBehavior = scrollBehavior,
-      playlistId = playlistId,
-      playlistTitle = title,
-      playlistCover = cover,
-    )
   }
 
   composable(
@@ -594,27 +566,6 @@ fun NavGraphBuilder.navigationBuilder(
       scrollBehavior = scrollBehavior,
     )
   }
-  composable("settings/spotify_import") { SpotifyImportScreen(navController) }
-
-  composable("settings/spotify_login") { backStackEntry ->
-    val parentEntry =
-      remember(backStackEntry) {
-        runCatching { navController.getBackStackEntry("settings/spotify_import") }.getOrNull()
-      }
-    val viewModel: echo.music.iad1tya.spotifyimport.SpotifyImportViewModel =
-      if (parentEntry != null) {
-        androidx.hilt.navigation.compose.hiltViewModel(parentEntry)
-      } else {
-        androidx.hilt.navigation.compose.hiltViewModel()
-      }
-    SpotifyLoginScreen(
-      navController = navController,
-      onCookiesCaptured = { spDc, spKey ->
-        viewModel.connectWithCookies(spDc = spDc, spKey = spKey)
-      },
-    )
-  }
-
   composable(route = "settings/integrations/listen_together") {
     ListenTogetherSettings(navController, scrollBehavior)
   }

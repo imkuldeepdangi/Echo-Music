@@ -7,6 +7,5 @@ enum class LibraryFilter {
   PLAYLISTS,
   LIBRARY,
   LOCAL,
-  SPOTIFY,
   PODCASTS,
 }

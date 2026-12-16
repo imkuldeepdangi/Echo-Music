@@ -13,7 +13,6 @@ import echo.music.iad1tya.constants.ContentCountryKey
 import echo.music.iad1tya.constants.CountryCodeToName
 import echo.music.iad1tya.constants.HideVideoSongsKey
 import echo.music.iad1tya.constants.LastFMUsernameKey
-import echo.music.iad1tya.constants.SpotifyAccountNameKey
 import echo.music.iad1tya.db.MusicDatabase
 import echo.music.iad1tya.db.entities.PlaylistEntity
 import echo.music.iad1tya.db.entities.PlaylistSongMap
@@ -736,8 +735,7 @@ internal constructor(
 
       // Slide 14: Year as a Book
       val userDisplayName =
-        prefs?.get(SpotifyAccountNameKey)?.takeIf { it.isNotBlank() }
-          ?: prefs?.get(LastFMUsernameKey)?.takeIf { it.isNotBlank() }
+        prefs?.get(LastFMUsernameKey)?.takeIf { it.isNotBlank() }
       val activeMonthsCount = monthlyReceipts.itemsFor(ReceiptCategory.SONGS).size.coerceAtLeast(1)
       val yearBook =
         WrappedAnalytics.generateYearBook(

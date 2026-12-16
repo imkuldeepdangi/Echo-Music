@@ -11,12 +11,6 @@ import java.time.ZoneOffset
 
 val IsFirstRunKey = booleanPreferencesKey("isFirstRun")
 val DataSaverEnabledKey = booleanPreferencesKey("dataSaverEnabled")
-val SpotifySpDcKey = stringPreferencesKey("spotify_sp_dc")
-val SpotifySpKeyKey = stringPreferencesKey("spotify_sp_key")
-val SpotifyAccountNameKey = stringPreferencesKey("spotify_account_name")
-val SpotifyAccountAvatarUrlKey = stringPreferencesKey("spotify_account_avatar_url")
-val SpotifyAccessTokenKey = stringPreferencesKey("spotify_access_token")
-val SpotifyAccessTokenExpiresAtKey = longPreferencesKey("spotify_access_token_expires_at")
 val EnableDynamicIconKey = booleanPreferencesKey("enableDynamicIcon")
 val EnableLegacyIconKey = booleanPreferencesKey("enableLegacyIcon")
 val AppIconTypeKey = stringPreferencesKey("app_icon_type")
@@ -913,12 +907,6 @@ val DislikedSongsKey = androidx.datastore.preferences.core.stringSetPreferencesK
 val EnableBitPerfectUsbDacKey = booleanPreferencesKey("enable_bit_perfect_usb_dac")
 val UsbDacVolumeModeKey = stringPreferencesKey("usb_dac_volume_mode")
 
-enum class RecommendationSource {
-  YOUTUBE,
-  SPOTIFY,
-}
-
-val RecommendationSourceKey = stringPreferencesKey("recommendation_source")
 val DismissDesktopReleaseBannerKey = booleanPreferencesKey("dismissDesktopReleaseBanner")
 val LanSyncEnabledKey = booleanPreferencesKey("lanSyncEnabled")
 val ShowBestPartKey = booleanPreferencesKey("show_best_part")

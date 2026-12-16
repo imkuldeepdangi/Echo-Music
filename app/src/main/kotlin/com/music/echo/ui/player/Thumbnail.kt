@@ -93,7 +93,6 @@ import echo.music.iad1tya.constants.ThumbnailCornerRadius
 import echo.music.iad1tya.constants.ThumbnailCornerRadiusKey
 import echo.music.iad1tya.extensions.metadata
 import echo.music.iad1tya.listentogether.RoomRole
-import echo.music.iad1tya.spotify.Spotify
 import echo.music.iad1tya.ui.component.NothingArtworkFrame
 import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.isNothingTheme
@@ -748,14 +747,6 @@ private fun ThumbnailItem(
                           ?.let {
                             return@firstNotNullOfOrNull it
                           }
-                      }
-
-                      Spotify.getCanvasForSong(title = s, artist = a)?.let { spotifyUrl ->
-                        return@firstNotNullOfOrNull CanvasArtwork(
-                          name = s,
-                          artist = a,
-                          animated = spotifyUrl,
-                        )
                       }
 
                       AppleMusicCanvasProvider.getBySongArtist(

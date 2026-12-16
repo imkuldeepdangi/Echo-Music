@@ -16,7 +16,6 @@ import echo.music.iad1tya.canvas.CanvasArtwork
 import echo.music.iad1tya.canvas.TidalCanvasProvider
 import echo.music.iad1tya.constants.CanvasThumbnailAnimationKey
 import echo.music.iad1tya.constants.DataSaverEnabledKey
-import echo.music.iad1tya.spotify.Spotify
 import echo.music.iad1tya.ui.player.CanvasArtworkPlaybackCache
 import echo.music.iad1tya.ui.player.CanvasArtworkPlayer
 import echo.music.iad1tya.ui.player.normalizeCanvasArtistName
@@ -91,14 +90,6 @@ fun AmbientCanvasBackground(modifier: Modifier = Modifier) {
                   ?.let {
                     return@firstNotNullOfOrNull it
                   }
-              }
-
-              Spotify.getCanvasForSong(title = song, artist = artist)?.let { spotifyUrl ->
-                return@firstNotNullOfOrNull CanvasArtwork(
-                  name = song,
-                  artist = artist,
-                  animated = spotifyUrl,
-                )
               }
 
               AppleMusicCanvasProvider.getBySongArtist(

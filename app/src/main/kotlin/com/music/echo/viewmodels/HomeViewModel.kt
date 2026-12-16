@@ -3,7 +3,6 @@ package echo.music.iad1tya.viewmodels
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.music.echo.spotify.LoadSpotifyRecommendationsUseCase
 import com.music.innertube.YouTube
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.Artist
@@ -30,8 +29,6 @@ import echo.music.iad1tya.constants.HideYoutubeShortsKey
 import echo.music.iad1tya.constants.InnerTubeCookieKey
 import echo.music.iad1tya.constants.QuickPicks
 import echo.music.iad1tya.constants.QuickPicksKey
-import echo.music.iad1tya.constants.RecommendationSource
-import echo.music.iad1tya.constants.RecommendationSourceKey
 import echo.music.iad1tya.constants.ShowHomeCommunityKey
 import echo.music.iad1tya.constants.ShowHomeHeroCarouselKey
 import echo.music.iad1tya.constants.SongSortType
@@ -95,7 +92,6 @@ constructor(
   @ApplicationContext val context: Context,
   val database: MusicDatabase,
   val syncUtils: SyncUtils,
-  val loadSpotifyRecommendationsUseCase: LoadSpotifyRecommendationsUseCase,
 ) : ViewModel() {
   val isRefreshing = MutableStateFlow(false)
   val isLoading = MutableStateFlow(false)
@@ -604,27 +600,6 @@ constructor(
     val hideExplicit = context.dataStore.get(HideExplicitKey, false)
     val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
     val fromTimeStamp = System.currentTimeMillis() - 86400000L * 7 * 2
-
-    val recommendationSource =
-      context.dataStore.data.first()[RecommendationSourceKey].toEnum(RecommendationSource.YOUTUBE)
-
-    if (recommendationSource == RecommendationSource.SPOTIFY) {
-      val spotifyRecs =
-        try {
-          loadSpotifyRecommendationsUseCase(
-            hideExplicit = hideExplicit,
-            fromTimeStamp = fromTimeStamp,
-          )
-        } catch (e: Exception) {
-          null
-        }
-
-      if (!spotifyRecs.isNullOrEmpty()) {
-        similarRecommendations.value = spotifyRecs.shuffled()
-        // updateAllYtItems()
-        return
-      }
-    }
 
     coroutineScope {
       val artistDeferreds =

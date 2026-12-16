@@ -65,7 +65,6 @@ import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
-import com.music.echo.spotify.SpotifyQueue
 import com.music.innertube.YouTube
 import com.music.innertube.models.IpVersion
 import com.music.innertube.models.SongItem
@@ -4036,8 +4035,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     }
 
     val hasPendingSongs =
-      (currentQueue as? YouTubePlaylistQueue)?.hasPendingSongs() == true ||
-        (currentQueue as? SpotifyQueue)?.hasPendingSongs() == true
+      (currentQueue as? YouTubePlaylistQueue)?.hasPendingSongs() == true
     if (
       reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT &&
         player.mediaItemCount - player.currentMediaItemIndex <= 5 &&
@@ -4092,12 +4090,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     } else
     // Queues without further pages (most of those started from Android Auto are
     // fixed lists) used to simply run out: continue them with related songs.
-    // Active Spotify playlist queues must not be overridden by YouTube radio recommendations.
     if (
       dataStore.get(AutoLoadMoreKey, true) &&
         reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT &&
         player.repeatMode == REPEAT_MODE_OFF &&
-        currentQueue !is SpotifyQueue &&
         !queueStatusPending &&
         !currentQueue.hasNextPage() &&
         remainingInPlayOrder(QUEUE_EXTEND_THRESHOLD + 1) <= QUEUE_EXTEND_THRESHOLD
@@ -4148,13 +4144,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
    */
   private fun extendQueueWithRelated() {
     // Pause at end of the queue asks to stop there, not to continue it.
-    // Also, active Spotify playlist queues must not be overridden by YouTube radio recommendations.
-    if (
-      extendingQueue ||
-        player.mediaItemCount == 0 ||
-        pauseAtEndOwner != null ||
-        currentQueue is SpotifyQueue
-    )
+    if (extendingQueue || player.mediaItemCount == 0 || pauseAtEndOwner != null)
       return
     val seed = player.getMediaItemAt(player.mediaItemCount - 1)
     // A radio from an episode is music; episodes are followed by queueNextEpisode.

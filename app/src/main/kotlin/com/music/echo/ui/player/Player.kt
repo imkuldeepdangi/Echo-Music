@@ -224,7 +224,6 @@ import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.playback.BestParts
 import echo.music.iad1tya.playback.ExoDownloadService
 import echo.music.iad1tya.playback.audio.bluetooth.BluetoothAudioTracker
-import echo.music.iad1tya.spotify.Spotify
 import echo.music.iad1tya.ui.component.BottomSheet
 import echo.music.iad1tya.ui.component.BottomSheetState
 import echo.music.iad1tya.ui.component.HeartBurstIcon
@@ -925,14 +924,6 @@ fun BottomSheetPlayer(
                   ?.let {
                     return@firstNotNullOfOrNull it
                   }
-              }
-
-              Spotify.getCanvasForSong(title = song, artist = artist)?.let { spotifyUrl ->
-                return@firstNotNullOfOrNull CanvasArtwork(
-                  name = song,
-                  artist = artist,
-                  animated = spotifyUrl,
-                )
               }
 
               AppleMusicCanvasProvider.getBySongArtist(

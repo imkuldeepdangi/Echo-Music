@@ -140,7 +140,7 @@ fun EchoConnectSettingsScreen(
             )
             Text(
               text =
-                "Auto-syncs Google account, local & Spotify playlists, podcasts, and playback every 5 minutes.",
+                "Auto-syncs Google account, local playlists, podcasts, and playback every 5 minutes.",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -381,7 +381,6 @@ fun EchoConnectSettingsScreen(
           HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
           SyncDetailRow("Google Account", syncDetails.accountStatus)
           SyncDetailRow("Local Playlists", syncDetails.localPlaylistsStatus)
-          SyncDetailRow("Spotify Playlists", syncDetails.spotifyPlaylistsStatus)
           SyncDetailRow("Podcast Episodes", syncDetails.episodesStatus)
 
           if (syncLogs.isNotEmpty()) {

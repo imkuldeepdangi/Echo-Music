@@ -458,7 +458,7 @@ fun AppearanceSettings(
       },
       title = stringResource(R.string.default_lib_chips),
       current = defaultChip,
-      values = LibraryFilter.entries.filter { it != LibraryFilter.SPOTIFY },
+      values = LibraryFilter.entries.toList(),
       valueText = {
         when (it) {
           LibraryFilter.SONGS -> stringResource(R.string.songs)
@@ -467,7 +467,6 @@ fun AppearanceSettings(
           LibraryFilter.PLAYLISTS -> stringResource(R.string.playlists)
           LibraryFilter.LIBRARY -> stringResource(R.string.filter_library)
           LibraryFilter.LOCAL -> stringResource(R.string.filter_local)
-          LibraryFilter.SPOTIFY -> "Spotify"
           LibraryFilter.PODCASTS -> stringResource(R.string.filter_podcasts)
         }
       },
@@ -1850,7 +1849,6 @@ fun AppearanceSettings(
                           LibraryFilter.PLAYLISTS -> stringResource(R.string.playlists)
                           LibraryFilter.LIBRARY -> stringResource(R.string.filter_library)
                           LibraryFilter.LOCAL -> stringResource(R.string.filter_local)
-                          LibraryFilter.SPOTIFY -> "Spotify"
                           LibraryFilter.PODCASTS -> stringResource(R.string.filter_podcasts)
                         },
                       )

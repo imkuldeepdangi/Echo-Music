@@ -18,7 +18,6 @@ import echo.music.iad1tya.db.entities.PlaylistSong
 import echo.music.iad1tya.extensions.reversed
 import echo.music.iad1tya.extensions.toEnum
 import echo.music.iad1tya.models.toMediaMetadata
-import echo.music.iad1tya.spotifyimport.SpotifyImportRepository
 import echo.music.iad1tya.utils.SyncUtils
 import echo.music.iad1tya.utils.dataStore
 import java.text.Collator
@@ -35,7 +34,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 @HiltViewModel
 class LocalPlaylistViewModel
@@ -44,7 +42,6 @@ constructor(
   @ApplicationContext context: Context,
   private val database: MusicDatabase,
   private val syncUtils: SyncUtils,
-  val spotifyImportRepository: SpotifyImportRepository,
   savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
   val playlistId = savedStateHandle.get<String>("playlistId")!!
@@ -117,16 +114,6 @@ constructor(
     }
 
     viewModelScope.launch {
-      val pl = playlist.first { it != null }
-      if (pl != null) {
-        val pId = pl.playlist.id
-        if (pId.startsWith("SPOTIFY_PLAYLIST_") || pId == "SPOTIFY_LIKED_SONGS") {
-          syncWithSpotify()
-        }
-      }
-    }
-
-    viewModelScope.launch {
       val sortedSongs =
         playlistSongs.first().sortedWith(compareBy({ it.map.position }, { it.map.id }))
       database.transaction {
@@ -175,22 +162,6 @@ constructor(
         }
         _suggestions.value = _suggestions.value.filter { it.id != song.id }
       }
-    }
-  }
-
-  val isSpotifySyncing = MutableStateFlow(false)
-
-  suspend fun syncWithSpotify(): Boolean {
-    isSpotifySyncing.value = true
-    return try {
-      spotifyImportRepository.syncPlaylistFast(playlistId)
-      isSpotifySyncing.value = false
-      true
-    } catch (e: Exception) {
-      e.printStackTrace()
-      Timber.e(e, "Spotify sync error")
-      isSpotifySyncing.value = false
-      false
     }
   }
 }
