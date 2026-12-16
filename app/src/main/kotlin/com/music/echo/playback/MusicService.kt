@@ -634,7 +634,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     val wifiQuality =
       dataStore
         .get(echo.music.iad1tya.constants.AudioQualityWifiKey)
-        .toEnum(echo.music.iad1tya.constants.AudioQuality.LOSSLESS)
+        .toEnum(echo.music.iad1tya.constants.AudioQuality.HIGH)
     val cellularQuality =
       dataStore
         .get(echo.music.iad1tya.constants.AudioQualityCellularKey)

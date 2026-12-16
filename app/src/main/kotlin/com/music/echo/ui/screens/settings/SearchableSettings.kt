@@ -808,12 +808,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/appearance/section/lyrics",
     ),
     SearchableSetting(
-      stringResource(R.string.legacy_icon),
-      stringResource(R.string.legacy_icon_desc),
-      "Appearance",
-      "settings/appearance",
-    ),
-    SearchableSetting(
       stringResource(R.string.listen_history),
       stringResource(R.string.listen_history_desc),
       "Privacy",
@@ -1799,20 +1793,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     ),
     SearchableSetting("Add another account", null, "Account", "settings/account"),
 
-    // App Icon Settings
-    SearchableSetting(
-      "App Icon",
-      "Choose your launcher icon",
-      "Appearance",
-      "settings/appearance/app_icon",
-    ),
-    SearchableSetting(
-      stringResource(R.string.custom_icon_title),
-      stringResource(R.string.custom_icon_desc),
-      "Appearance",
-      "settings/appearance/app_icon",
-    ),
-
   ) +
     listOf(
         SearchableSetting(
@@ -2207,91 +2187,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "Import custom TTF or OTF font file",
           "Appearance",
           "settings/appearance/font",
-        ),
-        // App Launcher Icon
-        SearchableSetting(
-          "Launcher App Icon",
-          "Choose your custom launcher app icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Craft Icon",
-          "Craft launcher icon by CR3TO_",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Sadie Sink Icon",
-          "Sadie Sink app icon on community demand",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Billie Eilish Icon",
-          "Billie Eilish launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Cat Icon",
-          "A pinkish cat-themed launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Crazy Blue Icon",
-          "Vibrant crazy blue launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Echo Cat Icon",
-          "Playful cat launcher icon by Alarp_Svc",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Legacy Icon",
-          "The OG monochrome launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "New Icon",
-          "Standard vibrant launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Pookie Icon",
-          "Cute pink launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Sabrina Carpenter Icon",
-          "Sabrina Carpenter launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Sky Icon",
-          "Beautiful sky-themed launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Neon Glass Icon",
-          "Futuristic glowing neon glass launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
-        ),
-        SearchableSetting(
-          "Millie Bobby Brown Icon",
-          "Millie Bobby Brown launcher icon",
-          "Appearance",
-          "settings/appearance/app_icon",
         ),
         // Extensions
         SearchableSetting(

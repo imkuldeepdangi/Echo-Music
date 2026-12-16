@@ -87,9 +87,9 @@ fun StorageSettings(
   val songCacheString = stringResource(R.string.song_cache).lowercase()
   val imageCacheString = stringResource(R.string.image_cache).lowercase()
   val (maxImageCacheSize, onMaxImageCacheSizeChange) =
-    rememberPreference(key = MaxImageCacheSizeKey, defaultValue = 512)
+    rememberPreference(key = MaxImageCacheSizeKey, defaultValue = 256)
   val (maxSongCacheSize, onMaxSongCacheSizeChange) =
-    rememberPreference(key = MaxSongCacheSizeKey, defaultValue = 1024)
+    rememberPreference(key = MaxSongCacheSizeKey, defaultValue = 512)
   val (exportDirectoryUri, onExportDirectoryUriChange) =
     rememberPreference(
       key = ExportDirectoryUriKey,

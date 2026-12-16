@@ -63,7 +63,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -85,7 +84,6 @@ import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.AlbumArtThemeRecoloringKey
 import echo.music.iad1tya.constants.AppFont
-import echo.music.iad1tya.constants.AppIconTypeKey
 import echo.music.iad1tya.constants.AppleMusicLyricsBlurKey
 import echo.music.iad1tya.constants.CanvasThumbnailAnimationKey
 import echo.music.iad1tya.constants.ChipSortTypeKey
@@ -155,8 +153,6 @@ import echo.music.iad1tya.ui.theme.PlayerSliderColors
 import echo.music.iad1tya.ui.theme.PlusJakartaSansFontFamily
 import echo.music.iad1tya.ui.theme.SansFlexFontFamily
 import echo.music.iad1tya.ui.utils.backToMain
-import echo.music.iad1tya.utils.AppIconType
-import echo.music.iad1tya.utils.IconUtils
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
 import kotlin.math.roundToInt
@@ -202,16 +198,7 @@ fun AppearanceSettings(
     }
   val (albumArtThemeRecoloring, onAlbumArtThemeRecoloringChange) =
     rememberPreference(AlbumArtThemeRecoloringKey, defaultValue = false)
-  val (enableLegacyIcon, onEnableLegacyIconChange) =
-    rememberPreference(echo.music.iad1tya.constants.EnableLegacyIconKey, defaultValue = false)
 
-  val (appIconType, onAppIconTypeChange) =
-    rememberEnumPreference(
-      echo.music.iad1tya.constants.AppIconTypeKey,
-      defaultValue = echo.music.iad1tya.utils.AppIconType.DEFAULT,
-    )
-
-  var showAppIconDialog by rememberSaveable { mutableStateOf(false) }
   val (enableHighRefreshRate, onEnableHighRefreshRateChange) =
     rememberPreference(echo.music.iad1tya.constants.EnableHighRefreshRateKey, defaultValue = true)
   val (liveBlurDensity, onLiveBlurDensityChange) =
@@ -220,27 +207,6 @@ fun AppearanceSettings(
     rememberPreference(SelectedThemeColorKey, defaultValue = DefaultThemeColor.toArgb())
 
   val isUsingCustomColor = selectedThemeColorInt != DefaultThemeColor.toArgb()
-  val coroutineScope = rememberCoroutineScope()
-
-  fun handleIconChange(iconType: echo.music.iad1tya.utils.AppIconType) {
-    onAppIconTypeChange(iconType)
-    IconUtils.setIcon(activity, iconType)
-    coroutineScope.launch {
-      val result =
-        snackbarHostState.showSnackbar(
-          message = "Icon updated, restart to apply",
-          actionLabel = "Restart",
-        )
-      if (result == SnackbarResult.ActionPerformed) {
-        val packageManager = activity.packageManager
-        val intent = packageManager.getLaunchIntentForPackage(activity.packageName)
-        val componentName = intent?.component
-        val mainIntent = Intent.makeRestartActivityTask(componentName)
-        activity.startActivity(mainIntent)
-        Runtime.getRuntime().exit(0)
-      }
-    }
-  }
 
   val (useNewPlayerDesign, onUseNewPlayerDesignChange) =
     rememberPreference(UseNewPlayerDesignKey, defaultValue = true)
@@ -1161,15 +1127,6 @@ fun AppearanceSettings(
               title = stringResource(R.string.theme),
               items =
                 buildList {
-                  add(
-                    Material3SettingsItem(
-                      isHighlighted = (activeHighlightKey == stringResource(R.string.legacy_icon)),
-                      icon = painterResource(R.drawable.grid_view),
-                      title = { Text("App Icon") },
-                      description = { Text("Choose your launcher icon") },
-                      onClick = { navController.navigate("settings/appearance/app_icon") },
-                    ),
-                  )
                   add(
                     Material3SettingsItem(
                       icon = painterResource(echo.music.iad1tya.R.drawable.alphabet_cyrillic),

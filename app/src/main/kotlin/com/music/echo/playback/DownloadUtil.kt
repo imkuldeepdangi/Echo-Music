@@ -436,7 +436,7 @@ constructor(
     // on mobile data without losing progress.
     scope.launch {
       context.dataStore.data
-        .map { it[DownloadOnWifiOnlyKey] ?: false }
+        .map { it[DownloadOnWifiOnlyKey] ?: true }
         .distinctUntilChanged()
         .collectLatest { wifiOnly ->
           downloadManager.requirements =

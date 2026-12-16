@@ -345,7 +345,7 @@ fun UpdateScreen(navController: NavHostController) {
                     } else {
                       val urlToDownload =
                         currentStatus.apkUrl
-                          ?: "https://github.com/EchoMusicApp/Echo-Music/releases/download/${currentStatus.version}/echomusic.apk"
+                          ?: "https://github.com/imkuldeepdangi/Echo-Music/releases/download/${currentStatus.version}/KD-Music-${if (currentStatus.version.startsWith("v")) currentStatus.version else "v" + currentStatus.version}-arm64.apk"
 
                       val constraints =
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -674,7 +674,7 @@ suspend fun checkForUpdate(
 ) {
   withContext(Dispatchers.IO) {
     try {
-      val url = URL("https://api.github.com/repos/EchoMusicApp/Echo-Music/releases/latest")
+      val url = URL("https://api.github.com/repos/imkuldeepdangi/Echo-Music/releases/latest")
       val json = url.openStream().bufferedReader().use { it.readText() }
       val targetRelease = JSONObject(json)
 
@@ -694,7 +694,7 @@ suspend fun checkForUpdate(
         try {
           val changelogUrl =
             URL(
-              "https://github.com/EchoMusicApp/Echo-Music/releases/download/$tagWithPrefix/changelog.json",
+              "https://github.com/imkuldeepdangi/Echo-Music/releases/download/$tagWithPrefix/changelog.json",
             )
           val changelogJson = changelogUrl.openStream().bufferedReader().use { it.readText() }
           val changelogData = JSONObject(changelogJson)
@@ -734,18 +734,23 @@ suspend fun checkForUpdate(
 
         var apkSizeInMB = ""
         var apkDownloadUrl = ""
-        for (j in 0 until assets.length()) {
-          val asset = assets.getJSONObject(j)
-          val assetName = asset.getString("name")
-          if (
-            assetName.endsWith(".apk", ignoreCase = true) &&
-              !assetName.lowercase().contains("debug")
-          ) {
-            val apkSizeInBytes = asset.getLong("size")
-            apkSizeInMB = String.format("%.1f", apkSizeInBytes / (1024.0 * 1024.0))
-            apkDownloadUrl = asset.getString("browser_download_url")
-            break
-          }
+        // KD Music releases publish a single arm64 APK
+        // (KD-Music-vX.Y.Z-arm64.apk); prefer it, then any non-debug APK.
+        val apkAssets =
+          (0 until assets.length())
+            .map { assets.getJSONObject(it) }
+            .filter { asset ->
+              val name = asset.getString("name")
+              name.endsWith(".apk", ignoreCase = true) && !name.lowercase().contains("debug")
+            }
+        val chosenAsset =
+          apkAssets.firstOrNull {
+            it.getString("name").lowercase().contains("arm64")
+          } ?: apkAssets.firstOrNull()
+        if (chosenAsset != null) {
+          val apkSizeInBytes = chosenAsset.getLong("size")
+          apkSizeInMB = String.format("%.1f", apkSizeInBytes / (1024.0 * 1024.0))
+          apkDownloadUrl = chosenAsset.getString("browser_download_url")
         }
 
         if (apkDownloadUrl.isNotEmpty()) {
@@ -814,7 +819,7 @@ suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
     try {
       val cleanCurrent = currentVersion.removePrefix("b").removePrefix("v").trim()
       val releasesJson =
-        openTimedStream("https://api.github.com/repos/EchoMusicApp/Echo-Music/releases")
+        openTimedStream("https://api.github.com/repos/imkuldeepdangi/Echo-Music/releases")
           .bufferedReader()
           .use { it.readText() }
       val releases = JSONArray(releasesJson)
@@ -836,7 +841,7 @@ suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
       try {
         val changelogJson =
           openTimedStream(
-              "https://github.com/EchoMusicApp/Echo-Music/releases/download/$tag/changelog.json",
+              "https://github.com/imkuldeepdangi/Echo-Music/releases/download/$tag/changelog.json",
             )
             .bufferedReader()
             .use { it.readText() }

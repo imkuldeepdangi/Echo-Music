@@ -131,7 +131,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
               it[MaxImageCacheSizeKey]
             } catch (e: Exception) {
               null
-            }) ?: 512
+            }) ?: 256
           }
           .first()
     }
@@ -370,7 +370,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
                 it[MaxImageCacheSizeKey]
               } catch (e: Exception) {
                 null
-              }) ?: 512
+              }) ?: 256
             }
             .first()
         }

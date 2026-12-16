@@ -233,6 +233,43 @@ android {
 
   androidResources { generateLocaleConfig = true }
 
+  // KD Music ships a single launcher icon. The upstream alternate-icon PNG/XML
+  // variants stay in the repo (the GitHub connector cannot delete ~400 files in
+  // one commit) but are excluded from the APK; all aliases/picker references to
+  // them were removed. minSdk is 26, so the adaptive icon covers every device
+  // and the legacy density PNGs of the default icon are not needed either.
+  sourceSets {
+    getByName("main") {
+      res {
+        exclude(
+          "mipmap-*/billie_eilish_icon*",
+          "mipmap-*/cat_icon*",
+          "mipmap-*/crazy_blue_icon*",
+          "mipmap-*/echo_cat_icon*",
+          "mipmap-*/eko_icon*",
+          "mipmap-*/ic_launcher_craft*",
+          "mipmap-*/ic_launcher_gta6*",
+          "mipmap-*/ic_launcher_millie*",
+          "mipmap-*/ic_launcher_neon_glass*",
+          "mipmap-*/ic_launcher_sabrina*",
+          "mipmap-*/ic_launcher_sadie*",
+          "mipmap-*/ic_launcher_static*",
+          "mipmap-*/legacy_icon*",
+          "mipmap-*/legacy_pixel_icon*",
+          "mipmap-*/new_pixel_icon*",
+          "mipmap-*/pookie_icon*",
+          "mipmap-*/sky_icon*",
+          "mipmap-*/tamil_naidu_icon*",
+          "mipmap-*/wierd_cat_icon*",
+          "mipmap-*/ic_launcher.png",
+          "mipmap-*/ic_launcher_round.png",
+          "mipmap-*/ic_launcher_foreground.png",
+          "mipmap-*/ic_launcher_monochrome.png",
+        )
+      }
+    }
+  }
+
   packaging {
     jniLibs {
       useLegacyPackaging = true

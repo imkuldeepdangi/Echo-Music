@@ -97,7 +97,7 @@ fun PlayerSettings(
   val (audioQualityWifi, onAudioQualityWifiChange) =
     rememberEnumPreference(
       echo.music.iad1tya.constants.AudioQualityWifiKey,
-      defaultValue = AudioQuality.LOSSLESS,
+      defaultValue = AudioQuality.HIGH,
     )
   val (audioQualityCellular, onAudioQualityCellularChange) =
     rememberEnumPreference(
@@ -142,7 +142,7 @@ fun PlayerSettings(
     rememberPreference(key = PreloadNextSongEnabledKey, defaultValue = true)
 
   val (preloadNextSongLimit, onPreloadNextSongLimitChange) =
-    rememberPreference(key = PreloadNextSongLimitKey, defaultValue = 10)
+    rememberPreference(key = PreloadNextSongLimitKey, defaultValue = 1)
 
   val (preloadLyricsEnabled, onPreloadLyricsEnabledChange) =
     rememberPreference(key = PreloadLyricsEnabledKey, defaultValue = true)
@@ -178,7 +178,7 @@ fun PlayerSettings(
   val (autoDownloadLimit, onAutoDownloadLimitChange) =
     rememberPreference(AutoDownloadLimitKey, defaultValue = 25)
   val (downloadOnWifiOnly, onDownloadOnWifiOnlyChange) =
-    rememberPreference(DownloadOnWifiOnlyKey, defaultValue = false)
+    rememberPreference(DownloadOnWifiOnlyKey, defaultValue = true)
   val (downloadWithMetadata, onDownloadWithMetadataChange) =
     rememberPreference(DownloadWithMetadataKey, defaultValue = true)
   val (similarContentEnabled, similarContentEnabledChange) =
@@ -196,7 +196,7 @@ fun PlayerSettings(
   val (stopMusicOnTaskClear, onStopMusicOnTaskClearChange) =
     rememberPreference(StopMusicOnTaskClearKey, defaultValue = true)
   val (lanSyncEnabled, onLanSyncEnabledChange) =
-    rememberPreference(echo.music.iad1tya.constants.LanSyncEnabledKey, defaultValue = true)
+    rememberPreference(echo.music.iad1tya.constants.LanSyncEnabledKey, defaultValue = false)
   val (pauseOnMute, onPauseOnMuteChange) = rememberPreference(PauseOnMute, defaultValue = false)
   val (screenOffVolumeKeyControls, onScreenOffVolumeKeyControlsChange) =
     rememberPreference(ScreenOffVolumeKeyControlsKey, defaultValue = true)
