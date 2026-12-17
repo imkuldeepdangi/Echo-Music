@@ -4012,9 +4012,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     if (player.playWhenReady && player.playbackState == Player.STATE_READY) {
       val canonicalDur = (player.currentMetadata?.duration ?: 0) * 1000L
       val safeDur = if (canonicalDur > 0L) canonicalDur else player.duration
-      player.currentMediaItem?.mediaId?.let { mediaId ->
-        }
-      }
     }
 
     if (
@@ -4443,11 +4440,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         }
       }
 
-      if (player.isPlaying) {
-        player.currentMediaItem?.mediaId?.let { mediaId ->
-          }
-        }
-      }
     }
   }
 
