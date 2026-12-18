@@ -652,12 +652,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/appearance/section/gestures",
     ),
     SearchableSetting(
-      stringResource(R.string.export_directory),
-      stringResource(R.string.export_directory_desc),
-      "Storage",
-      "settings/storage",
-    ),
-    SearchableSetting(
       stringResource(R.string.fade),
       stringResource(R.string.fade_desc),
       "Appearance › Lyrics style",
@@ -1575,12 +1569,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting("Data Saver Mode (Beta)", null, "Player and audio", "settings/player"),
     SearchableSetting(
       stringResource(R.string.audio_offload_description),
-      null,
-      "Player and audio",
-      "settings/player",
-    ),
-    SearchableSetting(
-      stringResource(R.string.export_desc),
       null,
       "Player and audio",
       "settings/player",

@@ -47,7 +47,6 @@ import echo.music.iad1tya.constants.DisableLoadMoreWhenRepeatAllKey
 import echo.music.iad1tya.constants.DownloadOnWifiOnlyKey
 import echo.music.iad1tya.constants.DownloadWithMetadataKey
 import echo.music.iad1tya.constants.EnableBitPerfectUsbDacKey
-import echo.music.iad1tya.constants.EnableExportAsMp3Key
 import echo.music.iad1tya.constants.EnableGoogleCastKey
 import echo.music.iad1tya.constants.HistoryDuration
 import echo.music.iad1tya.constants.KeepScreenOn
@@ -144,8 +143,6 @@ fun PlayerSettings(
   val (dataSaverEnabled, onDataSaverEnabledChange) =
     rememberPreference(key = echo.music.iad1tya.constants.DataSaverEnabledKey, defaultValue = false)
 
-  val (enableExportAsMp3, onEnableExportAsMp3Change) =
-    rememberPreference(key = EnableExportAsMp3Key, defaultValue = false)
 
   val (showBestPart, onShowBestPartChange) =
     rememberPreference(key = ShowBestPartKey, defaultValue = true)
@@ -1384,29 +1381,6 @@ fun PlayerSettings(
               )
             },
             onClick = { onKeepScreenOnChange(!keepScreenOn) },
-          ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.export_desc)),
-            icon = painterResource(R.drawable.file_export),
-            title = { Text(stringResource(R.string.export_desc)) },
-            description = { Text("Show 'Export as MP3' in menus") },
-            trailingContent = {
-              EchoSwitch(
-                checked = enableExportAsMp3,
-                onCheckedChange = onEnableExportAsMp3Change,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (enableExportAsMp3) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onEnableExportAsMp3Change(!enableExportAsMp3) },
           ),
           Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.show_best_part)),

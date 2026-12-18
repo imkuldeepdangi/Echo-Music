@@ -50,7 +50,6 @@ import echo.music.iad1tya.constants.ExportingSongIdsKey
 import echo.music.iad1tya.constants.MaxImageCacheSizeKey
 import echo.music.iad1tya.constants.MaxSongCacheSizeKey
 import echo.music.iad1tya.extensions.tryOrNull
-import echo.music.iad1tya.playback.AudioExportService
 import echo.music.iad1tya.ui.component.ActionPromptDialog
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
@@ -334,40 +333,8 @@ fun StorageSettings(
             description = { Text(stringResource(R.string.clear_all_downloads_desc)) },
             onClick = { clearDownloads = true },
           ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == stringResource(R.string.export_directory)),
-            icon = painterResource(R.drawable.folder_managed),
-            title = { Text(stringResource(R.string.export_directory)) },
-            description = {
-              Text(
-                text =
-                  if (exportDirectoryUri.isBlank()) {
-                    stringResource(R.string.not_set)
-                  } else {
-                    exportDirectoryUri
-                  },
-              )
-            },
-            onClick = { launchExportPicker() },
-          ),
         ),
     )
-
-    if (exportingSongIds.isNotBlank()) {
-      Spacer(modifier = Modifier.height(16.dp))
-      Material3SettingsGroup(
-        scrollState = scrollState,
-        items =
-          listOf(
-            Material3SettingsItem(
-              icon = painterResource(R.drawable.close),
-              title = { Text(stringResource(R.string.cancel_exports)) },
-              description = { Text(stringResource(R.string.exporting)) },
-              onClick = { AudioExportService.cancelAll(context) },
-            ),
-          ),
-      )
-    }
 
     Spacer(modifier = Modifier.height(16.dp))
 
