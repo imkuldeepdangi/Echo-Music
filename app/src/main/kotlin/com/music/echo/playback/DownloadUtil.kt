@@ -434,6 +434,7 @@ constructor(
       androidx.media3.exoplayer.offline.DownloadService.sendResumeDownloads(
         context,
         ExoDownloadService::class.java,
+        false,
       )
     }
     val result = mutableMapOf<String, Download>()
