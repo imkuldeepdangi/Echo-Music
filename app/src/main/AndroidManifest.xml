@@ -141,7 +141,7 @@
                 <data android:host="listen" />
             </intent-filter>
 
-            <!-- Echo Music Share Links -->
+            <!-- KD Music Share Links (GitHub Pages) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -150,8 +150,8 @@
 
                 <data android:scheme="http" />
                 <data android:scheme="https" />
-                <data android:host="share.echomusic.fun" />
-                <data android:pathPrefix="/" />
+                <data android:host="imkuldeepdangi.github.io" />
+                <data android:pathPrefix="/kd-music-share" />
             </intent-filter>
 
             <!-- Youtube filter -->

@@ -410,7 +410,7 @@ fun PlaylistMenu(
                     putExtra(
                       Intent.EXTRA_TEXT,
                       dbPlaylist?.playlist?.browseId?.let {
-                        "https://share.echomusic.fun/playlist?list=$it"
+                        "https://imkuldeepdangi.github.io/kd-music-share/playlist/$it"
                       } ?: songs.joinToString("\n") { it.title },
                     )
                   }

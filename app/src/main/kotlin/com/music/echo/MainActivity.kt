@@ -2176,6 +2176,22 @@ class MainActivity : ComponentActivity() {
     intent.removeExtra(Intent.EXTRA_TEXT)
     val coroutineScope = lifecycle.coroutineScope
 
+    // KD Music share links: https://imkuldeepdangi.github.io/kd-music-share/{song,playlist,channel,album}/<id>
+    if (uri.host == "imkuldeepdangi.github.io" && uri.pathSegments.firstOrNull() == "kd-music-share") {
+      val kind = uri.pathSegments.getOrNull(1)
+      val id = uri.pathSegments.getOrNull(2)
+      if (id != null) {
+        uri =
+          when (kind) {
+            "song" -> "https://www.youtube.com/watch?v=$id".toUri()
+            "playlist" -> "https://www.youtube.com/playlist?list=$id".toUri()
+            "channel" -> "https://www.youtube.com/channel/$id".toUri()
+            "album" -> "https://www.youtube.com/browse/$id".toUri()
+            else -> uri
+          }
+      }
+    }
+
     val listenCode =
       uri.getQueryParameter("code")
         ?: uri.getQueryParameter("room")
@@ -2235,7 +2251,7 @@ class MainActivity : ComponentActivity() {
         val videoId =
           when {
             path == "watch" -> uri.getQueryParameter("v")
-            uri.host == "youtu.be" || uri.host == "share.echomusic.fun" ->
+            uri.host == "youtu.be" ->
               uri.pathSegments.firstOrNull()
             else -> null
           }

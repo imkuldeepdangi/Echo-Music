@@ -162,7 +162,7 @@ fun LocalPlaylistMenu(
         onClick = {
           val shareText =
             if (isYouTubePlaylist) {
-              "https://share.echomusic.fun/playlist?list=${playlist.playlist.browseId}"
+              "https://imkuldeepdangi.github.io/kd-music-share/playlist/${playlist.playlist.browseId}"
             } else {
               songs.joinToString("\n") { it.song.song.title }
             }
