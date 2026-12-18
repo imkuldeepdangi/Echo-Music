@@ -216,27 +216,6 @@ fun FontSelectionScreen(
             ),
             Material3SettingsItem(
               customIcon = {
-                AnimatedRadioButton(
-                  selected = selectedFont == AppFont.SANS_FLEX.value,
-                  onClick = null,
-                )
-              },
-              title = {
-                Text(
-                  text = stringResource(R.string.font_sans_flex),
-                  fontFamily = SansFlexFontFamily,
-                )
-              },
-              description = {
-                Text(
-                  text = stringResource(R.string.font_sans_flex_desc),
-                  fontFamily = SansFlexFontFamily,
-                )
-              },
-              onClick = { onSelectedFontChange(AppFont.SANS_FLEX.value) },
-            ),
-            Material3SettingsItem(
-              customIcon = {
                 AnimatedRadioButton(selected = selectedFont == AppFont.OUTFIT.value, onClick = null)
               },
               title = {

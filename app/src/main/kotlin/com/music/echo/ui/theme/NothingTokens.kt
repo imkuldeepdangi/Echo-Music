@@ -69,7 +69,8 @@ val NothingLightTokens =
   )
 
 object NothingFonts {
-  val DotMatrix: FontFamily = FontFamily(Font(R.font.dot_gothic_16, FontWeight.Normal))
+  // KD Music v1.0.4: Dot Gothic font file (~2 MB) removed; Nothing theme falls back to default.
+  val DotMatrix: FontFamily = FontFamily.Default
 
   @OptIn(ExperimentalTextApi::class)
   val Sans: FontFamily =

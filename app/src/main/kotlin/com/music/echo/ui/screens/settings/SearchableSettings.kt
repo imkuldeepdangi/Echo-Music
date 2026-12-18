@@ -2129,12 +2129,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/appearance/font",
         ),
         SearchableSetting(
-          stringResource(R.string.font_sans_flex),
-          stringResource(R.string.font_sans_flex_desc),
-          "Appearance",
-          "settings/appearance/font",
-        ),
-        SearchableSetting(
           stringResource(R.string.font_outfit),
           stringResource(R.string.font_outfit_desc),
           "Appearance",
