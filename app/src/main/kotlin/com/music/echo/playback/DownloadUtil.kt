@@ -5,7 +5,6 @@ import android.net.ConnectivityManager
 import androidx.core.content.getSystemService
 import androidx.media3.database.DatabaseProvider
 import androidx.media3.datasource.ResolvingDataSource
-import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.offline.Download
@@ -84,50 +83,49 @@ constructor(
   private val songUrlCache = ConcurrentHashMap<String, ResolvedStream>()
 
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+  private val appContext = context
+
+  private fun toast(message: String) {
+    android.os.Handler(android.os.Looper.getMainLooper()).post {
+      android.widget.Toast.makeText(appContext, message, android.widget.Toast.LENGTH_LONG).show()
+    }
+  }
 
   val downloads = MutableStateFlow<Map<String, Download>>(emptyMap())
 
   private val resolvingDataSourceFactory: androidx.media3.datasource.DataSource.Factory =
     ResolvingDataSource.Factory(
-      // Read already-streamed bytes from playerCache instead of re-downloading them:
-      // a song played before being downloaded would otherwise be fetched twice.
-      CacheDataSource.Factory()
-        .setCache(playerCache)
-        .setUpstreamDataSourceFactory(
-          // Same ranged fetch as playback: googlevideo only reliably serves ~1 MB per range
-          // (512 KB for some clients, see PlayerClient.rangeBytesFor), and larger ranges get
-          // refused. It also reports refusals to InnerTubeX so the next resolve picks a
-          // different client.
-          com.music.echo.playback.ChunkedDataSource.Factory(
-            OkHttpDataSource.Factory(
-              OkHttpClient.Builder()
-                .dns(
-                  object : Dns {
-                    override fun lookup(hostname: String): List<InetAddress> {
-                      val addresses = Dns.SYSTEM.lookup(hostname)
-                      return when (this@DownloadUtil.ipVersion) {
-                        IpVersion.IPV4 ->
-                          addresses.filter { it is Inet4Address }.ifEmpty { addresses }
-                        IpVersion.IPV6 ->
-                          addresses.filter { it is Inet6Address }.ifEmpty { addresses }
-                        IpVersion.AUTO -> addresses
-                      }
-                    }
-                  },
-                )
-                .proxy(YouTube.proxy)
-                .proxyAuthenticator { _, response ->
-                  YouTube.proxyAuth?.let { auth ->
-                    response.request.newBuilder().header("Proxy-Authorization", auth).build()
-                  } ?: response.request
+      // KD Music v1.0.4: do NOT read through playerCache here. Playback may have cached
+      // JioSaavn/extension bytes under the same mediaId, while downloads resolve a YouTube
+      // stream; splicing the two at byte offsets corrupted/truncated downloads and left them
+      // retrying ("processing" forever). Downloads always fetch their own stream.
+    com.music.echo.playback.ChunkedDataSource.Factory(
+      OkHttpDataSource.Factory(
+        OkHttpClient.Builder()
+          .dns(
+            object : Dns {
+              override fun lookup(hostname: String): List<InetAddress> {
+                val addresses = Dns.SYSTEM.lookup(hostname)
+                return when (this@DownloadUtil.ipVersion) {
+                  IpVersion.IPV4 ->
+                    addresses.filter { it is Inet4Address }.ifEmpty { addresses }
+                  IpVersion.IPV6 ->
+                    addresses.filter { it is Inet6Address }.ifEmpty { addresses }
+                  IpVersion.AUTO -> addresses
                 }
-                .build(),
-            ),
-            1024L * 1024L,
-          ),
-        )
-        .setCacheWriteDataSinkFactory(null)
-        .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR),
+              }
+            },
+          )
+          .proxy(YouTube.proxy)
+          .proxyAuthenticator { _, response ->
+            YouTube.proxyAuth?.let { auth ->
+              response.request.newBuilder().header("Proxy-Authorization", auth).build()
+            } ?: response.request
+          }
+          .build(),
+      ),
+      1024L * 1024L,
+    )
     ) { dataSpec ->
       // If this is a Canvas request (e.g., Apple Music or Tidal), bypass YouTube resolution!
       if (
@@ -149,14 +147,22 @@ constructor(
         }
 
       val playbackData =
-        runBlocking(Dispatchers.IO) {
-            YTPlayerUtils.playerResponseForPlayback(
-              videoId = mediaId,
-              audioQuality = AudioQuality.AUTO,
-              connectivityManager = connectivityManager,
-            )
-          }
-          .getOrThrow()
+        try {
+          runBlocking(Dispatchers.IO) {
+              // KD Music v1.0.4: cap stream resolution so a stuck resolve fails (and retries
+              // with a visible error) instead of leaving the download processing forever.
+              kotlinx.coroutines.withTimeout(45_000L) {
+                YTPlayerUtils.playerResponseForPlayback(
+                  videoId = mediaId,
+                  audioQuality = AudioQuality.AUTO,
+                  connectivityManager = connectivityManager,
+                )
+              }
+            }
+            .getOrThrow()
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+          throw java.io.IOException("Timed out resolving download stream for $mediaId", e)
+        }
       val format = playbackData.format
 
       database.query {
@@ -374,7 +380,27 @@ constructor(
                       }
                     }
                   }
-                  Download.STATE_FAILED,
+                  Download.STATE_QUEUED -> {
+                    if (!isAutomaticDownload(download)) {
+                      val wifiOnly =
+                        appContext.dataStore.data.first()[DownloadOnWifiOnlyKey] ?: true
+                      if (wifiOnly && connectivityManager.isActiveNetworkMetered) {
+                        toast(
+                          "Download waiting for Wi-Fi: 'Download on Wi-Fi only' is ON in " +
+                            "Settings > Player. Turn it off to download on mobile data."
+                        )
+                      } else {
+                        toast("Download started: ${decodeDownloadTitle(download.request.data)}")
+                      }
+                    }
+                  }
+                  Download.STATE_FAILED -> {
+                    database.updateDownloadedInfo(download.request.id, false, null)
+                    toast(
+                      "Download failed: ${decodeDownloadTitle(download.request.data)}" +
+                        (finalException?.message?.let { " ($it)" } ?: "")
+                    )
+                  }
                   Download.STATE_REMOVING -> {
                     database.updateDownloadedInfo(download.request.id, false, null)
                   }
@@ -399,6 +425,17 @@ constructor(
       }
 
   init {
+    // KD Music v1.0.4: actually register the failed-download notification helper (it existed
+    // but was never added, so failures were silent), and resume pending downloads on start.
+    downloadManager.addListener(
+      ExoDownloadService.TerminalStateNotificationHelper(context, downloadNotificationHelper, 1000)
+    )
+    runCatching {
+      androidx.media3.exoplayer.offline.DownloadService.sendResumeDownloads(
+        context,
+        ExoDownloadService::class.java,
+      )
+    }
     val result = mutableMapOf<String, Download>()
     downloadManager.downloadIndex.getDownloads().use { cursor ->
       while (cursor.moveToNext()) {
