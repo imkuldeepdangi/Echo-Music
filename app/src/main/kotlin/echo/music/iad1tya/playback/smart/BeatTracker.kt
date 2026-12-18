@@ -1,16 +1,12 @@
 package echo.music.iad1tya.playback.smart
 
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
-import java.io.File
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import timber.log.Timber
 
-/** Neural beat and downbeat tracking with the Beat This! ONNX model. */
+/** Beat-grid helpers. The neural Beat This! model was removed in KD Music v1.0.4 (Automix removed); only the pure math helpers remain. */
 class BeatTracker(
   private val modelPath: () -> String,
   private val inferenceThreads: () -> Int = { 2 },
@@ -25,56 +21,9 @@ class BeatTracker(
     val beatConfidence: Double,
   )
 
-  @Volatile private var session: OrtSession? = null
-  @Volatile private var sessionThreads = 0
-  private val lock = Any()
-
-  private fun session(): OrtSession? {
-    val threads = inferenceThreads()
-    session
-      ?.takeIf { sessionThreads == threads }
-      ?.let {
-        return it
-      }
-    synchronized(lock) {
-      session
-        ?.takeIf { sessionThreads == threads }
-        ?.let {
-          return it
-        }
-      runCatching { session?.close() }
-      session = null
-      return runCatching {
-        val file = File(modelPath())
-        if (!file.exists()) return null
-        val options =
-          OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(threads)
-            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-            setCPUArenaAllocator(false)
-            setMemoryPatternOptimization(false)
-          }
-        OrtEnvironment.getEnvironment().createSession(file.absolutePath, options).also {
-          session = it
-          sessionThreads = threads
-        }
-      }
-        .onFailure { Timber.tag(TAG).w(it, "Beat model unavailable") }
-        .getOrNull()
-    }
-  }
-
-  fun release() {
-    synchronized(lock) {
-      runCatching { session?.close() }
-      session = null
-      sessionThreads = 0
-    }
-  }
+  fun release() {}
 
   companion object {
-    private const val TAG = "BeatTracker"
-    const val MODEL_ASSET = "beat_this_final0_q8.onnx"
     const val CHUNK_FRAMES = 1500
     const val BORDER_FRAMES = 6
     const val WINDOW_SECONDS = (CHUNK_FRAMES - 2 * BORDER_FRAMES) / 50.0

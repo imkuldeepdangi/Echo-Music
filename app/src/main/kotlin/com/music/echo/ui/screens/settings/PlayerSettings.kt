@@ -43,8 +43,6 @@ import echo.music.iad1tya.constants.AutoLoadMoreKey
 import echo.music.iad1tya.constants.AutoSkipNextOnErrorKey
 import echo.music.iad1tya.constants.AutoplayOnAutomotiveConnectKey
 import echo.music.iad1tya.constants.CrossfadeEnabledKey
-import echo.music.iad1tya.constants.CrossmixStyleKey
-import echo.music.iad1tya.playback.smart.CrossmixStyle
 import echo.music.iad1tya.constants.DisableLoadMoreWhenRepeatAllKey
 import echo.music.iad1tya.constants.DownloadOnWifiOnlyKey
 import echo.music.iad1tya.constants.DownloadWithMetadataKey
@@ -107,10 +105,6 @@ fun PlayerSettings(
 
   val (crossfadeEnabled, _) =
     rememberPreference(CrossfadeEnabledKey, defaultValue = false)
-  val (crossmixStyleName, _) =
-    rememberPreference(CrossmixStyleKey, defaultValue = CrossmixStyle.AUTO.name)
-  val crossmixStyle =
-    runCatching { CrossmixStyle.valueOf(crossmixStyleName) }.getOrDefault(CrossmixStyle.AUTO)
   val (persistentQueue, onPersistentQueueChange) =
     rememberPreference(PersistentQueueKey, defaultValue = true)
   val (skipSilence, onSkipSilenceChange) = rememberPreference(SkipSilenceKey, defaultValue = false)
@@ -566,7 +560,7 @@ fun PlayerSettings(
             ),
           )
 
-          // Crossfade, the Mix and Smart Crossmix: one screen for how songs turn into each other.
+          // Crossfade settings screen.
           add(
             Material3SettingsItem(
               isHighlighted =
@@ -580,8 +574,7 @@ fun PlayerSettings(
                   stringResource(
                     if (crossfadeEnabled) R.string.transitions_summary_crossfade_on
                     else R.string.transitions_summary_crossfade_off,
-                    if (crossmixStyle == CrossmixStyle.AUTO) stringResource(R.string.transitions_mode_auto)
-                    else crossmixStyle.title,
+                    stringResource(R.string.crossfade),
                   )
                 )
               },

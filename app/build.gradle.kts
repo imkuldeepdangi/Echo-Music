@@ -236,6 +236,17 @@ android {
 
   androidResources { generateLocaleConfig = true }
 
+  // KD Music v1.0.4: dead Automix ONNX models stay in the repo (connector cannot bulk-delete
+  // binaries) but must not ship in the APK (~30 MB).
+  sourceSets {
+    named("main") {
+      assets {
+        exclude("beat_this_final0_q8.onnx")
+        exclude("vocals_umxhq_int8.onnx")
+      }
+    }
+  }
+
   packaging {
     jniLibs {
       useLegacyPackaging = true
@@ -392,7 +403,6 @@ dependencies {
   implementation(libs.androidx.core.splashscreen)
   implementation(libs.ffmpeg.kit.audio)
   implementation("io.github.dokar3:quickjs-kt-android:1.0.14")
-  implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
 
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)

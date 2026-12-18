@@ -1718,11 +1718,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     combine(
         dataStore.data.map { prefs ->
           val baseDuration = prefs[CrossfadeDurationKey] ?: 5f
-          val lengthName = prefs[CrossmixLengthKey] ?: CrossmixLength.MEDIUM.name
-          val length = runCatching { CrossmixLength.valueOf(lengthName) }.getOrDefault(CrossmixLength.MEDIUM)
           Triple(
             prefs[CrossfadeEnabledKey] ?: false,
-            CrossmixPlanner.effectiveDurationMs(baseDuration, length) / 1000f,
+            baseDuration,
             prefs[CrossfadeGaplessKey] ?: true,
           )
         },
@@ -1755,61 +1753,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       }
       .distinctUntilChanged()
       .collect(scope) { YTPlayerUtils.forceOpusEnabled = it }
-
-    // Beat This! finds the beats and bars for the mix: loaded once, off the main thread.
-    if (BeatAnalyzer.tracker == null) {
-      scope.launch(Dispatchers.IO) {
-        // A native crash inside the model cannot be caught: it ends the process. Each track call is
-        // marked with a timestamp, and only a death right after one of them is taken for the
-        // model's own: the system (or the user) killing the app later looks exactly the same, and
-        // that is what used to turn Beat This! off for good. Three deaths inside the model do.
-        val guard = getSharedPreferences("automix_tracker", MODE_PRIVATE)
-        val since = guard.getLong("runningSince", 0L)
-        var crashes = guard.getInt("crashes", 0)
-        if (since != 0L) {
-          val lasted = System.currentTimeMillis() - since
-          if (lasted in 0..TRACKER_CRASH_WINDOW_MS) crashes++
-          guard.edit().putLong("runningSince", 0L).putInt("crashes", crashes).commit()
-        }
-        if (crashes >= MAX_TRACKER_CRASHES) {
-          automixLog("beat tracker: Beat This! off ($crashes deaths inside the model), onset statistics instead")
-          return@launch
-        }
-        try {
-          val model =
-            echo.music.iad1tya.playback.audio.BeatThisTracker(
-              assets.open("beatthis/mel_spectrogram.onnx").use { it.readBytes() },
-              assets.open("beatthis/beat_this_small.onnx").use { it.readBytes() },
-            )
-          BeatAnalyzer.tracker =
-            echo.music.iad1tya.playback.audio.BeatTracker { pcm ->
-              guard.edit().putLong("runningSince", System.currentTimeMillis()).commit()
-              try {
-                model.track(pcm)
-              } catch (e: Throwable) {
-                // A window the model refuses (a bad tensor shape, an out of memory) must not fail
-                // the whole analysis: the onset statistics of that song still stand.
-                automixLog("beat tracker: Beat This! failed on a window (${e.javaClass.simpleName}: ${e.message})")
-                null
-              } finally {
-                // It survived this window: whatever it was, the model is not what kills the app.
-                guard.edit().putLong("runningSince", 0L).putInt("crashes", 0).apply()
-              }
-            }
-          automixLog("beat tracker: Beat This! loaded")
-          runCatching {
-              BeatAnalyzer.vocals =
-                echo.music.iad1tya.playback.audio.SileroVocalDetector(
-                  assets.open("silero/silero_vad.onnx").use { it.readBytes() }
-                )
-              automixLog("voice detector: Silero VAD loaded")
-            }
-            .onFailure { automixLog("voice detector: Silero VAD not loaded (${it.message})") }
-        } catch (e: Throwable) {
-          automixLog("beat tracker: Beat This! not loaded (${e.message}), onset statistics instead")
-        }
-      }
-    }
 
     // The mix follows the queue it was started with (see startMixSession).
     activeQueue.collect(scope) { queue ->

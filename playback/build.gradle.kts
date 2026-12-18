@@ -43,15 +43,6 @@ dependencies {
 
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
-  // Beat This! (beat and downbeat tracking network) runs on ONNX Runtime: the app already ships it.
-  implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
-  // On the PC (unit tests, the mix bench) the desktop build of the same API.
-  testImplementation("com.microsoft.onnxruntime:onnxruntime:1.28.0")
-}
-
-// The Android build has no PC native library: tests use the desktop one instead.
-configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
-  exclude(group = "com.microsoft.onnxruntime", module = "onnxruntime-android")
 }
 
 // PC test bench for the mix engine (MixBench): -Pmix.a=<song> -Pmix.b=<song> [-Pmix.out=<wav>]
