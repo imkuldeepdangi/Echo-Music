@@ -47,7 +47,6 @@ import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR
 import androidx.media3.datasource.cache.CacheWriter
 import androidx.media3.datasource.cache.SimpleCache
-import androidx.media3.datasource.cronet.CronetDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -243,7 +242,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Dns
 import okhttp3.OkHttpClient
-import org.chromium.net.CronetEngine
 import timber.log.Timber
 
 private const val INSTANT_SILENCE_SKIP_STEP_MS = 15_000L
@@ -5007,25 +5005,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
   }
 
   private fun createCacheDataSource(): CacheDataSource.Factory {
-    val useCronet = false
-
+    // KD Music v1.0.5: Cronet/HTTP3 removed (was hard-disabled); streaming uses OkHttp.
     val upstreamFactory =
-      if (useCronet) {
-        try {
-          Timber.tag(TAG).d("Initializing CronetEngine for HTTP/3 QUIC streaming")
-          val cronetEngine =
-            CronetEngine.Builder(this).enableQuic(true).enableHttp2(true).enableBrotli(true).build()
-          CronetDataSource.Factory(
-            cronetEngine,
-            java.util.concurrent.Executors.newSingleThreadExecutor(),
-          )
-        } catch (e: Exception) {
-          Timber.tag(TAG).e(e, "Failed to initialize Cronet, falling back to OkHttp")
-          com.music.echo.playback.ChunkedDataSource.Factory(createOkHttpFactory(), 1024 * 1024L)
-        }
-      } else {
-        com.music.echo.playback.ChunkedDataSource.Factory(createOkHttpFactory(), 1024 * 1024L)
-      }
+      com.music.echo.playback.ChunkedDataSource.Factory(createOkHttpFactory(), 1024 * 1024L)
 
     return CacheDataSource.Factory()
       .setCache(downloadCache)
@@ -5308,7 +5290,6 @@ dataStore.get(JioSaavnSourceEnabledKey, true)
                     title = knownTitle,
                     artist = knownArtist,
                     durationMs = knownDuration,
-                    enableMonochrome = false,
                     enableJioSaavn = dataStore.get(JioSaavnSourceEnabledKey, true),
                   )
               } else null
@@ -6114,9 +6095,8 @@ dataStore.get(JioSaavnSourceEnabledKey, true)
           .getOrDefault(false)
         val canUseAddon = !isDataSaver && (preferExtensionAudio || audioQuality.permitsAddons())
 
-        val monoEnabled = false
         val saavnEnabled = dataStore.get(JioSaavnSourceEnabledKey, true)
-        if (canUseAddon && (extensionManager.hasEnabledAddons() || monoEnabled || saavnEnabled)) {
+        if (canUseAddon && (extensionManager.hasEnabledAddons() || saavnEnabled)) {
           val extensionStream =
             (if (extensionManager.hasEnabledAddons()) {
               extensionManager.resolveStream(
@@ -6131,7 +6111,6 @@ dataStore.get(JioSaavnSourceEnabledKey, true)
                 title = knownTitle,
                 artist = knownArtist,
                 durationMs = knownDuration,
-                enableMonochrome = monoEnabled,
                 enableJioSaavn = saavnEnabled,
               )
           if (!isPreferredAddonGenerationCurrent(resolutionGeneration)) return@withContext null
@@ -8601,9 +8580,8 @@ dataStore.get(JioSaavnSourceEnabledKey, true)
                   (preferExtensionAudio || effectivePreloadQuality.permitsAddons()) &&
                   addonAllowedFor(mediaId) &&
                   losslessFitsNetwork(effectivePreloadQuality)
-              val monoPreload = false
               val saavnPreload = dataStore.get(JioSaavnSourceEnabledKey, true)
-              val hasEnabledAddons = extensionManager.hasEnabledAddons() || monoPreload || saavnPreload
+              val hasEnabledAddons = extensionManager.hasEnabledAddons() || saavnPreload
 
               // Try extension first
               var extStream: com.music.echo.extensions.AddonStreamResponse? = null
@@ -8650,7 +8628,6 @@ dataStore.get(JioSaavnSourceEnabledKey, true)
                       title = addonTitle,
                       artist = addonArtist,
                       durationMs = addonDuration,
-                      enableMonochrome = monoPreload,
                       enableJioSaavn = saavnPreload,
                     )
                 // A pacing host pauses this prefetch too: the next song's head would only keep it

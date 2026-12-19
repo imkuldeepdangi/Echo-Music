@@ -445,7 +445,17 @@ fun AccountSettingsScreen(
           val cookieValue = cookieLine?.substringAfter("***INNERTUBE COOKIE*** =")?.trim() ?: ""
           cookieValue.isNotEmpty() && "SAPISID" in parseCookieString(cookieValue)
         },
-        extraContent = { InfoLabel(text = stringResource(R.string.token_adv_login_description)) },
+        extraContent = {
+          Column {
+            InfoLabel(text = stringResource(R.string.token_adv_login_description))
+            Text(
+              text =
+                "The INNERTUBE COOKIE line must contain a SAPISID value, otherwise it cannot be saved.",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        },
       )
     }
     if (showLogoutDialog) {

@@ -1,7 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext is intentionally still permitted app-wide, for now:
+
+  Android's network security config can only allow cleartext per exact domain;
+  it has no way to say "private/LAN addresses only" (no CIDR ranges, and LAN
+  peer IPs are whatever DHCP assigned). Setting base-config
+  cleartextTrafficPermitted="false" with a localhost domain-config would
+  therefore break, all of which use plain http/ws to LAN addresses:
+    * LAN Sync / Echo Connect client requests to the paired device's LAN IP
+      (http://192.168.x.x:45870) - OkHttp enforces this policy per host.
+    * Listen Together with a user-configured local server (ws:// LAN address);
+      the bundled production servers already use wss://.
+    * User-configured local AI/proxy endpoints and http podcast/artwork feeds.
+
+  Mitigations in place instead: LAN Sync is off by default, every LAN endpoint
+  except the 6-digit-code pairing handshake requires the paired device's
+  secret token, and all first-party remote endpoints use https/wss.
+
+  Revisit if LAN Sync moves to TLS (e.g. a self-signed cert pinned at pairing
+  time): then flip base-config to cleartextTrafficPermitted="false" and keep
+  only a localhost/127.0.0.1 domain-config.
+-->
 <network-security-config>
-    <!-- Allow cleartext traffic for Listen Together local servers -->
-    <!-- We're already using WSS for the prod server -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />

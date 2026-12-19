@@ -108,9 +108,14 @@ fun UpdateSettings(
 
     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
       try {
-        val url =
+        val connection =
           java.net.URL("https://api.github.com/repos/imkuldeepdangi/Echo-Music/releases/latest")
-        val json = url.openStream().bufferedReader().use { it.readText() }
+            .openConnection()
+            .apply {
+              connectTimeout = 15_000
+              readTimeout = 15_000
+            }
+        val json = connection.getInputStream().bufferedReader().use { it.readText() }
         val targetRelease = JSONObject(json)
         releaseNotes = targetRelease.getString("body")
       } catch (e: Exception) {

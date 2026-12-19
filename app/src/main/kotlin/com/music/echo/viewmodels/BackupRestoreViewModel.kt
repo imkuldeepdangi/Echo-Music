@@ -14,7 +14,6 @@ import echo.music.iad1tya.db.entities.ArtistEntity
 import echo.music.iad1tya.db.entities.Song
 import echo.music.iad1tya.db.entities.SongEntity
 import echo.music.iad1tya.extensions.div
-import echo.music.iad1tya.extensions.tryOrNull
 import echo.music.iad1tya.extensions.zipInputStream
 import echo.music.iad1tya.extensions.zipOutputStream
 import echo.music.iad1tya.playback.MusicService
@@ -82,108 +81,107 @@ constructor(
 
   suspend fun restore(context: Context, uri: Uri) =
     withContext(Dispatchers.IO) {
-      runCatching {
-        Timber.tag("RESTORE").i("Starting restore from URI: $uri")
-        context.applicationContext.contentResolver.openInputStream(uri)?.use { raw ->
-          raw.zipInputStream().use { inputStream ->
-            var entry = tryOrNull { inputStream.nextEntry }
-            var foundAny = false
+      // Two-phase restore: extract + validate everything into temp files first,
+      // and only touch the live settings/database once the whole archive is
+      // known-good. An invalid file must never overwrite data or restart the app.
+      val tempSettings = java.io.File(context.cacheDir, "temp_restore_settings")
+      val tempDb = java.io.File(context.cacheDir, "temp_restore.db")
+      tempSettings.delete()
+      tempDb.delete()
+
+      suspend fun fail(message: String) {
+        tempSettings.delete()
+        tempDb.delete()
+        Timber.tag("RESTORE").e("Restore aborted: $message")
+        withContext(Dispatchers.Main) {
+          Toast.makeText(
+              context,
+              context.getString(R.string.restore_failed) + ": " + message,
+              Toast.LENGTH_LONG,
+            )
+            .show()
+        }
+      }
+
+      try {
+        val raw =
+          context.applicationContext.contentResolver.openInputStream(uri)
+            ?: run {
+              fail("Could not open the selected file.")
+              return@withContext
+            }
+
+        var foundSettings = false
+        var foundDb = false
+        raw.use { input ->
+          input.zipInputStream().use { zip ->
+            var entry = zip.nextEntry
             while (entry != null) {
-              Timber.tag("RESTORE").i("Found zip entry: ${entry.name}")
               when (entry.name) {
                 SETTINGS_FILENAME -> {
-                  Timber.tag("RESTORE").i("Restoring settings to datastore")
-                  foundAny = true
-                  (context.filesDir / "datastore" / SETTINGS_FILENAME).outputStream().use {
-                    outputStream ->
-                    inputStream.copyTo(outputStream)
-                  }
-                  java.io.File(context.filesDir, "clear_export_state").createNewFile()
+                  java.io.FileOutputStream(tempSettings).use { zip.copyTo(it) }
+                  foundSettings = tempSettings.length() > 0
                 }
                 InternalDatabase.DB_NAME -> {
-                  Timber.tag("RESTORE").i("Restoring DB (entry = ${entry.name})")
-                  foundAny = true
-
-                  val tempFile = java.io.File(context.cacheDir, "temp_restore.db")
-                  java.io.FileOutputStream(tempFile).use { outputStream ->
-                    inputStream.copyTo(outputStream)
-                  }
-
-                  var backupVersion = 0
-                  runCatching {
-                    java.io.RandomAccessFile(tempFile, "r").use { raf ->
-                      raf.seek(60)
-                      backupVersion = raf.readInt()
-                    }
-                  }
-
-                  val currentVersion = database.openHelper.writableDatabase.version
-                  if (backupVersion > currentVersion) {
-                    Timber.tag("RESTORE")
-                      .e("Backup version ($backupVersion) > current version ($currentVersion)")
-                    withContext(Dispatchers.Main) {
-                      Toast.makeText(
-                          context,
-                          context.getString(R.string.restore_failed) +
-                            ": Backup is from a newer app version.",
-                          Toast.LENGTH_LONG,
-                        )
-                        .show()
-                    }
-                    tempFile.delete()
-                    return@withContext
-                  }
-
-                  try {
-                    val dbPath = database.openHelper.writableDatabase.path
-                    database.checkpoint()
-                    database.close()
-                    Timber.tag("RESTORE").i("Overwriting DB at path: $dbPath")
-
-                    val dbFile = java.io.File(dbPath)
-                    val walFile = java.io.File(dbPath + "-wal")
-                    val shmFile = java.io.File(dbPath + "-shm")
-
-                    if (walFile.exists()) {
-                      walFile.delete()
-                      Timber.tag("RESTORE").i("Deleted existing WAL file")
-                    }
-                    if (shmFile.exists()) {
-                      shmFile.delete()
-                      Timber.tag("RESTORE").i("Deleted existing SHM file")
-                    }
-
-                    tempFile.copyTo(dbFile, overwrite = true)
-                    tempFile.delete()
-                    Timber.tag("RESTORE").i("DB overwrite complete")
-                  } catch (e: Exception) {
-                    Timber.tag("RESTORE")
-                      .e(e, "Due to new architecture this backup can't be restored")
-                    withContext(Dispatchers.Main) {
-                      Toast.makeText(
-                          context,
-                          "Due to new architecture, this backup can't be restored",
-                          Toast.LENGTH_LONG,
-                        )
-                        .show()
-                    }
-                    tempFile.delete()
-                    return@withContext
-                  }
+                  java.io.FileOutputStream(tempDb).use { zip.copyTo(it) }
+                  foundDb = tempDb.length() > 0
                 }
-                else -> {
-                  Timber.tag("RESTORE").i("Skipping unexpected entry: ${entry.name}")
-                }
+                else -> Timber.tag("RESTORE").i("Skipping unexpected entry: ${entry.name}")
               }
-              entry = tryOrNull { inputStream.nextEntry }
-            }
-            if (!foundAny) {
-              Timber.tag("RESTORE").w("No expected entries found in archive")
+              entry = zip.nextEntry
             }
           }
-        } ?: run { Timber.tag("RESTORE").e("Could not open input stream for uri: $uri") }
+        }
+
+        if (!foundSettings && !foundDb) {
+          fail("This is not a valid KD Music backup file.")
+          return@withContext
+        }
+
+        if (foundDb) {
+          // SQLite magic header check before trusting the file as a database.
+          val header = ByteArray(16)
+          val read =
+            java.io.FileInputStream(tempDb).use { it.read(header) }
+          val magic = String(header, 0, maxOf(read, 0), Charsets.US_ASCII)
+          if (!magic.startsWith("SQLite format 3")) {
+            fail("Backup database is corrupted or not a KD Music database.")
+            return@withContext
+          }
+          var backupVersion = 0
+          runCatching {
+            java.io.RandomAccessFile(tempDb, "r").use { raf ->
+              raf.seek(60)
+              backupVersion = raf.readInt()
+            }
+          }
+          val currentVersion = database.openHelper.writableDatabase.version
+          if (backupVersion > currentVersion) {
+            fail("Backup is from a newer app version.")
+            return@withContext
+          }
+        }
+
+        // Archive validated: now apply.
+        if (foundSettings) {
+          val settingsFile = context.filesDir / "datastore" / SETTINGS_FILENAME
+          settingsFile.parentFile?.mkdirs()
+          tempSettings.copyTo(settingsFile, overwrite = true)
+          java.io.File(context.filesDir, "clear_export_state").createNewFile()
+        }
+        if (foundDb) {
+          val dbPath = database.openHelper.writableDatabase.path
+          database.checkpoint()
+          database.close()
+          java.io.File(dbPath + "-wal").delete()
+          java.io.File(dbPath + "-shm").delete()
+          tempDb.copyTo(java.io.File(dbPath), overwrite = true)
+        }
+        tempSettings.delete()
+        tempDb.delete()
 
         withContext(Dispatchers.Main) {
+          Toast.makeText(context, "Backup restored. Restarting…", Toast.LENGTH_SHORT).show()
           context.stopService(Intent(context, MusicService::class.java))
           context.filesDir.resolve(PERSISTENT_QUEUE_FILE).delete()
           val restartIntent =
@@ -193,19 +191,10 @@ constructor(
           context.startActivity(restartIntent)
           exitProcess(0)
         }
+      } catch (e: Exception) {
+        reportException(e)
+        fail("This backup file could not be read. Nothing was changed.")
       }
-        .onFailure {
-          reportException(it)
-          Timber.tag("RESTORE").e(it, "Due to new architecture this backup can't be restored")
-          withContext(Dispatchers.Main) {
-            Toast.makeText(
-                context,
-                "Due to new architecture, this backup can't be restored",
-                Toast.LENGTH_SHORT,
-              )
-              .show()
-          }
-        }
     }
 
   suspend fun previewCsvFile(context: Context, uri: Uri): CsvImportState =

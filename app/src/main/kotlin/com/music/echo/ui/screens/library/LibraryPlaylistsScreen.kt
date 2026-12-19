@@ -58,7 +58,6 @@ import echo.music.iad1tya.constants.PlaylistViewTypeKey
 import echo.music.iad1tya.constants.ShowBottomPlaylistKey
 import echo.music.iad1tya.constants.ShowCachedPlaylistKey
 import echo.music.iad1tya.constants.ShowDownloadedPlaylistKey
-import echo.music.iad1tya.constants.ShowExportedPlaylistKey
 import echo.music.iad1tya.constants.ShowLikedPlaylistKey
 import echo.music.iad1tya.constants.ShowTopPlaylistKey
 import echo.music.iad1tya.constants.YtmSyncKey
@@ -158,7 +157,6 @@ fun LibraryPlaylistsScreen(
 
   val (showLiked) = rememberPreference(ShowLikedPlaylistKey, true)
   val (showDownloaded) = rememberPreference(ShowDownloadedPlaylistKey, true)
-  val (showExported) = rememberPreference(ShowExportedPlaylistKey, true)
   val (showTop) = rememberPreference(ShowTopPlaylistKey, true)
   val (showBottom) = rememberPreference(ShowBottomPlaylistKey, true)
   val (showCached) = rememberPreference(ShowCachedPlaylistKey, true)
@@ -272,15 +270,6 @@ fun LibraryPlaylistsScreen(
                   icon = R.drawable.offline,
                   iconTint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
                   onClick = { navController.navigate("auto_playlist/downloaded") },
-                  modifier = itemModifier,
-                )
-              }
-              if (showExported) {
-                AutoPlaylistButton(
-                  title = stringResource(R.string.action_exported),
-                  icon = R.drawable.download,
-                  iconTint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-                  onClick = { navController.navigate("auto_playlist/exported") },
                   modifier = itemModifier,
                 )
               }
@@ -410,15 +399,6 @@ fun LibraryPlaylistsScreen(
                   icon = R.drawable.offline,
                   iconTint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
                   onClick = { navController.navigate("auto_playlist/downloaded") },
-                  modifier = itemModifier,
-                )
-              }
-              if (showExported) {
-                AutoPlaylistButton(
-                  title = stringResource(R.string.action_exported),
-                  icon = R.drawable.download,
-                  iconTint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-                  onClick = { navController.navigate("auto_playlist/exported") },
                   modifier = itemModifier,
                 )
               }

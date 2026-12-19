@@ -41,9 +41,9 @@ object AiPlaylistModifier {
     withContext(Dispatchers.IO) {
       val database = InternalDatabase.newInstance(context)
 
-      onLog("Connecting to AI Provider...")
 
       val aiProvider = context.dataStore.get(AiProviderKey, "OpenRouter")
+      onLog("Connecting to AI Provider ($aiProvider)...")
 
       val currentPlaylistJson =
         JSONArray()
@@ -86,10 +86,7 @@ object AiPlaylistModifier {
           .trimIndent()
 
       val jsonOutput =
-        if (aiProvider == "Puter") {
-          onLog("Puter is not implemented yet. Using dummy data.")
-          "{}"
-        } else {
+        run {
           val apiKey = context.dataStore.get(OpenRouterApiKey, "")
           val baseUrl =
             context.dataStore.get(
@@ -99,7 +96,7 @@ object AiPlaylistModifier {
           val model = context.dataStore.get(OpenRouterModelKey, "openrouter/free")
 
           if (apiKey.isEmpty()) {
-            onLog("API Key is missing. Please set it in Settings.")
+            onLog("API key/token is missing for $aiProvider. Please set it in Settings > AI.")
             return@withContext
           }
 
@@ -143,7 +140,7 @@ object AiPlaylistModifier {
           try {
             val response = client.newCall(request).execute()
             if (!response.isSuccessful) {
-              onLog("AI Request failed: ${response.code}")
+              onLog("AI Request failed: ${response.code} " + (response.body?.string()?.take(200) ?: ""))
               return@withContext
             }
 

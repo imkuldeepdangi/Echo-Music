@@ -37,7 +37,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -233,9 +232,8 @@ private fun CardBackground(
 private fun CardHeader(data: WrappedData, theme: WrappedPosterTheme, dims: CardDims) {
   Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     Image(
-      painter = painterResource(R.drawable.ic_launcher_nobg),
+      painter = painterResource(R.drawable.ic_launcher_kd),
       contentDescription = null,
-      colorFilter = ColorFilter.tint(theme.composeHeadline),
       modifier = Modifier.size(dims.d(20)),
     )
     Spacer(Modifier.width(dims.d(6)))
@@ -767,7 +765,7 @@ private fun SlideHighlightLayout(
       }
       WrappedSlideKind.SUMMARY_POSTER ->
         QuadPoster(
-          "ECHO WRAPPED ${data.yearLabel}",
+          "KD WRAPPED ${data.yearLabel}",
           data.topSong?.title ?: "-",
           data.topArtist?.title ?: "-",
           listOf(

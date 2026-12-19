@@ -171,7 +171,54 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
           val clip = android.content.ClipData.newPlainText("ListenTogetherRoom", event.roomCode)
           clipboard.setPrimaryClip(clip)
         }
+        is ListenTogetherEvent.ConnectionError -> {
+          if (isJoiningRoom || isCreatingRoom) {
+            joinErrorMessage =
+              "Could not connect to the Listen Together server. Check your connection and try again."
+          }
+          isJoiningRoom = false
+          isCreatingRoom = false
+        }
+        is ListenTogetherEvent.ServerError -> {
+          joinErrorMessage =
+            event.message.ifBlank { "Listen Together server error (${event.code})." }
+          isJoiningRoom = false
+          isCreatingRoom = false
+        }
+        is ListenTogetherEvent.Kicked -> {
+          joinErrorMessage =
+            event.reason.ifBlank { "You were removed from the room by the host." }
+          isJoiningRoom = false
+          isCreatingRoom = false
+        }
+        is ListenTogetherEvent.Disconnected -> {
+          if (isJoiningRoom || isCreatingRoom) {
+            joinErrorMessage =
+              "Disconnected from the Listen Together server. Please try again."
+          }
+          isJoiningRoom = false
+          isCreatingRoom = false
+        }
         else -> {}
+      }
+    }
+  }
+
+  // Join/create must not spin forever if the server never answers
+  // (e.g. waiting for host approval that never comes is handled by the
+  // waiting-for-approval UI, but a dead connection is not).
+  LaunchedEffect(isJoiningRoom, isCreatingRoom) {
+    if (isJoiningRoom || isCreatingRoom) {
+      kotlinx.coroutines.delay(30_000)
+      if (
+        (isJoiningRoom || isCreatingRoom) &&
+          !listenTogetherManager.isInRoom &&
+          connectionState != ConnectionState.CONNECTED
+      ) {
+        isJoiningRoom = false
+        isCreatingRoom = false
+        joinErrorMessage =
+          "No response from the Listen Together server. Check your connection and try again."
       }
     }
   }
@@ -236,6 +283,15 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
       ),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
+    item {
+      ConnectionStatusCard(
+        connectionState = connectionState,
+        onConnect = { listenTogetherManager.connect() },
+        onDisconnect = { listenTogetherManager.disconnect() },
+        onReconnect = { listenTogetherManager.forceReconnect() },
+      )
+    }
+
     if (connectionState == ConnectionState.CONNECTED && !isInRoom) {
       item {
         Text(
@@ -384,8 +440,10 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
                   listenTogetherManager.joinRoom(finalRoomCode, finalUsername)
                 }
               }
-            } else {
+            } else if (finalUsername.isBlank()) {
               Toast.makeText(context, R.string.error_username_empty, Toast.LENGTH_SHORT).show()
+            } else {
+              Toast.makeText(context, R.string.invalid_room_code, Toast.LENGTH_SHORT).show()
             }
           },
           onFieldFocused = { coroutineScope.launch { bringIntoViewRequester.bringIntoView() } },

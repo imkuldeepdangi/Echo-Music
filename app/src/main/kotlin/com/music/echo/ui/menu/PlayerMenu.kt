@@ -87,9 +87,6 @@ import echo.music.iad1tya.LocalDownloadUtil
 import echo.music.iad1tya.LocalListenTogetherManager
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
-import echo.music.iad1tya.constants.ExportDirectoryUriKey
-import echo.music.iad1tya.constants.ExportedSongIdsKey
-import echo.music.iad1tya.constants.ExportingSongIdsKey
 import echo.music.iad1tya.constants.ListItemHeight
 import echo.music.iad1tya.constants.QueueEditLockKey
 import echo.music.iad1tya.constants.ShowLyricsOnPlayerKey
@@ -199,77 +196,9 @@ fun PlayerMenu(
 
   var showChoosePlaylistDialog by rememberSaveable { mutableStateOf(false) }
 
-  val enableExportAsMp3 = false // KD Music v1.0.4: audio export removed
-  val (exportDirectoryUri) = rememberPreference(key = ExportDirectoryUriKey, defaultValue = "")
-  val (exportingSongIds) = rememberPreference(key = ExportingSongIdsKey, defaultValue = "")
-  val (exportedSongIds) = rememberPreference(key = ExportedSongIdsKey, defaultValue = "")
   val (showLyricsOnPlayer, onShowLyricsOnPlayerChange) =
     rememberPreference(key = ShowLyricsOnPlayerKey, defaultValue = false)
 
-  val (exportProgressString) =
-    rememberPreference(key = echo.music.iad1tya.constants.ExportProgressKey, defaultValue = "")
-  val exportProgress =
-    remember(exportProgressString, mediaMetadata.id) {
-      exportProgressString
-        .split(',')
-        .find { it.startsWith("${mediaMetadata.id}:") }
-        ?.split(':')
-        ?.getOrNull(1)
-        ?.toIntOrNull() ?: 0
-    }
-
-  val isExporting =
-    remember(exportingSongIds, mediaMetadata.id) {
-      exportingSongIds.split(",").contains(mediaMetadata.id)
-    }
-  val isExported =
-    remember(exportedSongIds, mediaMetadata.id) {
-      exportedSongIds.split(",").contains(mediaMetadata.id)
-    }
-
-  var showReExportDialog by
-    androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-  if (showReExportDialog) {
-    androidx.compose.material3.AlertDialog(
-      onDismissRequest = { showReExportDialog = false },
-      title = { androidx.compose.material3.Text("Re-export") },
-      text = { androidx.compose.material3.Text("Wanna re-export it again?") },
-      confirmButton = {
-        androidx.compose.material3.Button(
-          onClick = {
-            showReExportDialog = false
-            if (exportDirectoryUri.isBlank()) {
-              android.widget.Toast.makeText(
-                  context,
-                  context.getString(R.string.export_directory_not_set),
-                  android.widget.Toast.LENGTH_SHORT,
-                )
-                .show()
-              onDismiss()
-            } else {
-              onDismiss()
-              echo.music.iad1tya.playback.AudioExportService.start(
-                context = context,
-                songId = mediaMetadata.id,
-                songTitle = mediaMetadata.title,
-                songArtist = artists.joinToString(", ") { it.name },
-                songAlbum = mediaMetadata.album?.title ?: "",
-                artworkUrl = mediaMetadata.thumbnailUrl ?: "",
-                targetDirectoryUri = exportDirectoryUri,
-              )
-            }
-          },
-        ) {
-          androidx.compose.material3.Text("Yes")
-        }
-      },
-      dismissButton = {
-        androidx.compose.material3.OutlinedButton(onClick = { showReExportDialog = false }) {
-          androidx.compose.material3.Text("No")
-        }
-      },
-    )
-  }
 
   var showAudioDeviceBottomSheet by rememberSaveable { mutableStateOf(false) }
   if (showAudioDeviceBottomSheet) {
@@ -595,7 +524,7 @@ fun PlayerMenu(
             )
             add(
               Material3MenuItemData(
-                title = { Text(text = "Echo Connect") },
+                title = { Text(text = "KD Connect") },
                 icon = {
                   Icon(
                     painter = painterResource(R.drawable.ic_echo_connect),
@@ -792,78 +721,6 @@ fun PlayerMenu(
       )
     }
 
-    if (enableExportAsMp3) {
-      item { Spacer(modifier = Modifier.height(12.dp)) }
-      item {
-        Material3MenuGroup(
-          items =
-            listOf(
-              when {
-                isExported ->
-                  Material3MenuItemData(
-                    title = { Text(text = stringResource(R.string.action_exported)) },
-                    icon = {
-                      Icon(
-                        painter = painterResource(R.drawable.folder_managed),
-                        contentDescription = null,
-                      )
-                    },
-                    onClick = { showReExportDialog = true },
-                  )
-                isExporting ->
-                  Material3MenuItemData(
-                    title = {
-                      Text(text = "${stringResource(R.string.exporting)} $exportProgress%")
-                    },
-                    icon = {
-                      CircularProgressIndicator(
-                        progress = { exportProgress / 100f },
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp,
-                        trackColor =
-                          androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
-                      )
-                    },
-                    onClick = {},
-                  )
-                else ->
-                  Material3MenuItemData(
-                    title = { Text(text = stringResource(R.string.action_export)) },
-                    description = { Text(text = stringResource(R.string.export_desc)) },
-                    icon = {
-                      Icon(
-                        painter = painterResource(R.drawable.file_export),
-                        contentDescription = null,
-                      )
-                    },
-                    onClick = {
-                      if (exportDirectoryUri.isBlank()) {
-                        android.widget.Toast.makeText(
-                            context,
-                            context.getString(R.string.export_directory_not_set),
-                            android.widget.Toast.LENGTH_SHORT,
-                          )
-                          .show()
-                        onDismiss()
-                      } else {
-                        onDismiss()
-                        echo.music.iad1tya.playback.AudioExportService.start(
-                          context = context,
-                          songId = mediaMetadata.id,
-                          songTitle = mediaMetadata.title,
-                          songArtist = artists.joinToString(", ") { it.name },
-                          songAlbum = mediaMetadata.album?.title ?: "",
-                          artworkUrl = mediaMetadata.thumbnailUrl ?: "",
-                          targetDirectoryUri = exportDirectoryUri,
-                        )
-                      }
-                    },
-                  )
-              },
-            ),
-        )
-      }
-    }
 
     item { Spacer(modifier = Modifier.height(12.dp)) }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KD Music launcher icon as a plain drawable (background + foreground),
+     for in-app logo spots (About, KD Wrapped) where the adaptive-icon
+     mipmap cannot be used as a Compose painter. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_kd_background" />
+    <item android:drawable="@drawable/ic_launcher_kd_foreground" />
+</layer-list>

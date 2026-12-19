@@ -66,7 +66,6 @@ import echo.music.iad1tya.ui.screens.settings.SettingsScreen
 import echo.music.iad1tya.ui.screens.settings.StorageSettings
 import echo.music.iad1tya.ui.screens.settings.ThemeScreen
 import echo.music.iad1tya.ui.screens.settings.UpdateSettings
-import echo.music.iad1tya.ui.screens.settings.UptimeScreen
 import echo.music.iad1tya.ui.screens.settings.integrations.ListenTogetherSettings
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
@@ -112,8 +111,6 @@ fun NavGraphBuilder.navigationBuilder(
     ListenTogetherScreen(navController, showTopBar = true)
   }
 
-  composable("listen_together/chat") { CommentTogetherScreen(navController) }
-
   composable("history") { HistoryScreen(navController) }
 
   composable("ambient_mode") { AmbientModeScreen(navController) }
@@ -134,7 +131,18 @@ fun NavGraphBuilder.navigationBuilder(
 
   composable("stats") { StatsScreen(navController) }
 
-  composable("wrapped") { com.music.echo.ui.screens.wrapped.WrappedScreen(navController) }
+  composable(
+    route = "wrapped?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    com.music.echo.ui.screens.wrapped.WrappedScreen(navController)
+  }
 
   composable("mood_and_genres") { MoodAndGenresScreen(navController, scrollBehavior) }
 
@@ -213,7 +221,7 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
   composable(
-    route = "artist/{artistId}/items?browseId={browseId}?params={params}",
+    route = "artist/{artistId}/items?browseId={browseId}&params={params}",
     arguments =
       listOf(
         navArgument("artistId") { type = NavType.StringType },
@@ -289,7 +297,22 @@ fun NavGraphBuilder.navigationBuilder(
     YouTubeBrowseScreen(navController)
   }
 
-  composable("settings") { SettingsScreen(navController, scrollBehavior) }
+  composable(
+    route = "settings?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    SettingsScreen(
+      navController,
+      scrollBehavior,
+      highlightKey = backStackEntry.arguments?.getString("highlightKey"),
+    )
+  }
   composable("blocked_artists") { BlockedArtistsScreen(navController) }
   composable("disliked_songs") { DislikedSongsScreen(navController) }
 
@@ -356,10 +379,28 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("ambient_settings") {
+  composable(
+    route = "ambient_settings?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
     echo.music.iad1tya.ui.screens.settings.AmbientSettingsScreen(navController)
   }
-  composable("settings/ambient") {
+  composable(
+    route = "settings/ambient?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
     echo.music.iad1tya.ui.screens.settings.AmbientSettingsScreen(navController)
   }
 
@@ -403,8 +444,33 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/appearance/theme") { ThemeScreen(navController) }
-  composable("settings/music_flow") { MusicFlowSettings(navController, scrollBehavior) }
+  composable(
+    route = "settings/appearance/theme?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    ThemeScreen(
+      navController,
+      highlightKey = backStackEntry.arguments?.getString("highlightKey"),
+    )
+  }
+  composable(
+    route = "settings/music_flow?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    MusicFlowSettings(navController, scrollBehavior)
+  }
   composable(
     route = "settings/appearance/haptics?highlightKey={highlightKey}",
     arguments =
@@ -424,11 +490,29 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/appearance/font") {
+  composable(
+    route = "settings/appearance/font?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
     com.music.echo.ui.screens.settings.FontSelectionScreen(navController, scrollBehavior)
   }
 
-  composable("settings/listening_summary") {
+  composable(
+    route = "settings/listening_summary?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
     com.music.echo.ui.screens.ListeningSummaryScreen(navController)
   }
 
@@ -439,7 +523,16 @@ fun NavGraphBuilder.navigationBuilder(
     echo.music.iad1tya.ui.screens.DetailedListeningHistoryScreen(navController)
   }
 
-  composable("settings/appearance/liquidglass") {
+  composable(
+    route = "settings/appearance/liquidglass?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
     GlassEffectSettings(navController, scrollBehavior)
   }
 
@@ -459,8 +552,6 @@ fun NavGraphBuilder.navigationBuilder(
       highlightKey = backStackEntry.arguments?.getString("highlightKey"),
     )
   }
-
-  composable("uptime") { UptimeScreen(navController, scrollBehavior) }
 
   composable(
     route = "settings/ai?highlightKey={highlightKey}",
@@ -524,7 +615,18 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/equalizer") { AxionEqScreen(onBackClick = { navController.navigateUp() }) }
+  composable(
+    route = "settings/equalizer?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    AxionEqScreen(onBackClick = { navController.navigateUp() })
+  }
 
   composable(
     route = "settings/privacy?highlightKey={highlightKey}",
@@ -560,14 +662,36 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/extensions") {
+  composable(
+    route = "settings/extensions?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
     com.music.echo.ui.screens.settings.ExtensionSettingsScreen(
       navController = navController,
       scrollBehavior = scrollBehavior,
     )
   }
-  composable(route = "settings/integrations/listen_together") {
-    ListenTogetherSettings(navController, scrollBehavior)
+  composable(
+    route = "settings/integrations/listen_together?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    ListenTogetherSettings(
+      navController,
+      scrollBehavior,
+      highlightKey = backStackEntry.arguments?.getString("highlightKey"),
+    )
   }
 
   composable(
@@ -596,8 +720,30 @@ fun NavGraphBuilder.navigationBuilder(
   composable("recognition") { RecognitionScreen(navController) }
 
   composable("recognition_history") { RecognitionHistoryScreen(navController) }
-  composable("settings/changelog") { ChangelogScreen(navController, scrollBehavior) }
-  composable("settings/commits") { CommitScreen(navController, scrollBehavior) }
+  composable(
+    route = "settings/changelog?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    ChangelogScreen(navController, scrollBehavior)
+  }
+  composable(
+    route = "settings/commits?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    CommitScreen(navController, scrollBehavior)
+  }
   composable("generate") { GenerateScreen(navController) }
 
 }

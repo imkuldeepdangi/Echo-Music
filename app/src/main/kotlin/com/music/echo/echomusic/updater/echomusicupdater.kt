@@ -130,7 +130,7 @@ fun UpdateScreen(navController: NavHostController) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   var status by remember {
-    mutableStateOf<EchoUpdateStatus>(EchoUpdateStatus.NoUpdate(BuildConfig.VERSION_NAME))
+    mutableStateOf<EchoUpdateStatus>(EchoUpdateStatus.Idle)
   }
   var isDownloading by remember { mutableStateOf(false) }
   var downloadProgress by remember { mutableStateOf(0f) }
@@ -554,7 +554,31 @@ fun UpdateScreen(navController: NavHostController) {
                   }
                 }
               }
-              else -> {}
+              is EchoUpdateStatus.Idle -> {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                  Icon(
+                    painter = painterResource(R.drawable.deployed_app_update),
+                    contentDescription = null,
+                    modifier = Modifier.size(120.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                  )
+                  Spacer(modifier = Modifier.height(24.dp))
+                  Text(
+                    text = stringResource(R.string.current_version_v, currentVersion),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Bold,
+                  )
+                  Spacer(modifier = Modifier.height(8.dp))
+                  Text(
+                    text = stringResource(R.string.check_for_update),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                  )
+                }
+              }
             }
           }
         }
@@ -674,8 +698,10 @@ suspend fun checkForUpdate(
 ) {
   withContext(Dispatchers.IO) {
     try {
-      val url = URL("https://api.github.com/repos/imkuldeepdangi/Echo-Music/releases/latest")
-      val json = url.openStream().bufferedReader().use { it.readText() }
+      val json =
+        openTimedStream("https://api.github.com/repos/imkuldeepdangi/Echo-Music/releases/latest")
+          .bufferedReader()
+          .use { it.readText() }
       val targetRelease = JSONObject(json)
 
       val currentVersion = BuildConfig.VERSION_NAME
@@ -692,11 +718,12 @@ suspend fun checkForUpdate(
         var description: String? = null
         var imageUrl: String? = null
         try {
-          val changelogUrl =
-            URL(
-              "https://github.com/imkuldeepdangi/Echo-Music/releases/download/$tagWithPrefix/changelog.json",
-            )
-          val changelogJson = changelogUrl.openStream().bufferedReader().use { it.readText() }
+          val changelogJson =
+            openTimedStream(
+                "https://github.com/imkuldeepdangi/Echo-Music/releases/download/$tagWithPrefix/changelog.json",
+              )
+              .bufferedReader()
+              .use { it.readText() }
           val changelogData = JSONObject(changelogJson)
 
           description = changelogData.optString("description").takeIf { it.isNotEmpty() }
@@ -768,6 +795,11 @@ suspend fun checkForUpdate(
           }
           return@withContext
         }
+        // A newer release exists but has no APK asset yet (e.g. still
+        // uploading). Reporting "on latest version" would be false.
+        Log.e("UpdateCheck", "Release $displayTag is newer but has no APK asset")
+        withContext(Dispatchers.Main) { onError() }
+        return@withContext
       }
 
       withContext(Dispatchers.Main) {

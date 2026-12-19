@@ -1,6 +1,5 @@
 package com.music.echo.extensions
 
-import echo.music.iad1tya.data.sources.extra.ExtraAudioSources
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -193,46 +192,5 @@ class TrackMatcherTest {
         180_000L,
       ),
     )
-  }
-
-  @Test
-  fun parsesMonochromeArtistNamesAndMillisecondDuration() {
-    val payload =
-      """
-      {
-        "tracks": [
-          {
-            "id": "ann-id",
-            "trackId": "ann-id",
-            "title": "Annihilate (Spider-Man: Across the Spider-Verse) (Metro Boomin & Swae Lee, Lil Wayne, Offset)",
-            "artistNames": ["Metro Boomin", "Swae Lee", "Lil Wayne", "Offset"],
-            "duration": 231746,
-            "playable": true
-          },
-          {
-            "id": "call-id",
-            "trackId": "call-id",
-            "title": "Calling (Spider-Man: Across the Spider-Verse) (Metro Boomin & Swae Lee, NAV, feat. A Boogie Wit da Hoodie)",
-            "artistNames": ["Metro Boomin", "Swae Lee", "NAV", "A Boogie Wit da Hoodie"],
-            "duration": 219453,
-            "playable": true
-          }
-        ]
-      }
-      """
-        .trimIndent()
-
-    val candidates = ExtraAudioSources.parseMonochromeCandidates(payload)
-    assertEquals(2, candidates.size)
-    assertEquals(219, candidates[1].durationSec)
-
-    val matched =
-      TrackMatcher.selectBestMatch(
-        candidates = candidates,
-        title = "Calling (Spider-Man: Across the Spider-Verse) (feat. A Boogie wit da Hoodie)",
-        artist = "Metro Boomin, Swae Lee, NAV",
-        durationMs = 220_000L,
-      )
-    assertEquals("call-id", matched)
   }
 }

@@ -59,8 +59,8 @@ android {
     applicationId = appApplicationId
     minSdk = 26
     targetSdk = 36
-    versionCode = 178
-    versionName = "1.0.4"
+    versionCode = 179
+    versionName = "1.0.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
@@ -282,7 +282,6 @@ dependencies {
   // GMS Location Services for high-accuracy weather AI context
   "gmsImplementation"(libs.play.services.location)
 
-  implementation(libs.haze)
   implementation(libs.guava)
   implementation(libs.coroutines.guava)
   implementation(libs.concurrent.futures)
@@ -311,7 +310,6 @@ dependencies {
   implementation(libs.materialKolor)
 
   implementation(libs.appcompat)
-  implementation(libs.webkit)
 
   implementation(libs.coil)
   implementation(libs.coil.network.okhttp)
@@ -325,8 +323,6 @@ dependencies {
   implementation(libs.media3.hls)
   implementation(libs.media3.ui)
   implementation(libs.media3.okhttp)
-  implementation(libs.media3.cronet)
-  implementation("com.google.android.gms:play-services-cronet:18.0.1")
 
   // Google Cast - only included in GMS flavor (not available in F-Droid/FOSS builds)
   "gmsImplementation"(libs.mediarouter)
@@ -363,8 +359,6 @@ dependencies {
   implementation(project(":unison"))
 
   implementation(libs.ktor.client.core)
-  implementation(libs.retrofit)
-  implementation(libs.retrofit.gson)
   implementation(libs.ktor.client.okhttp)
   implementation(libs.ktor.client.content.negotiation)
   implementation(libs.ktor.serialization.json)
@@ -376,7 +370,6 @@ dependencies {
   coreLibraryDesugaring(libs.desugaring)
   implementation(libs.timber)
   implementation(libs.smoothCorner)
-  implementation(libs.lottie.compose)
   implementation("androidx.compose.material:material-icons-extended:1.7.8")
   implementation(libs.work.runtime.ktx)
   implementation(libs.androidx.core.splashscreen)

@@ -234,7 +234,7 @@ internal fun IntroTrackSlide(
 
     SlideColumn {
       Column {
-        Kicker("ECHO WRAPPED  ·  ${data.yearLabel.uppercase()}", palette, clock)
+        Kicker("KD WRAPPED  ·  ${data.yearLabel.uppercase()}", palette, clock)
         Spacer(Modifier.height(10.dp))
         Headline(
           listOf("Where your" to false, "sound" to true, "began." to false),

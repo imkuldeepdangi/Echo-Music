@@ -28,12 +28,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/account",
     ),
     SearchableSetting(
-      stringResource(R.string.action_exported),
-      stringResource(R.string.action_exported_desc),
-      "Appearance › Home & library",
-      "settings/appearance/section/library",
-    ),
-    SearchableSetting(
       stringResource(R.string.action_logout),
       stringResource(R.string.action_logout_desc),
       "Account",
@@ -1952,12 +1946,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/content",
         ),
         SearchableSetting(
-          "Enable HTTP/3 (Cronet)",
-          "Enable experimental HTTP/3 support",
-          "Content",
-          "settings/content",
-        ),
-        SearchableSetting(
           "Suggestions Region",
           "Select region for suggestions",
           "Content",
@@ -2285,6 +2273,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         SearchableSetting(
           "Create from Taste",
           "Create smart playlists with AI based on your listening taste",
+          "AI Hub",
+          "settings/ai",
+        ),
+        SearchableSetting(
+          "Last.fm username",
+          "Username used for taste profile and KD Wrapped",
           "AI Hub",
           "settings/ai",
         ),

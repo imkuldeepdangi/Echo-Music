@@ -61,7 +61,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -847,9 +846,8 @@ private fun StoryHeader(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Image(
-      painter = painterResource(R.drawable.ic_launcher_nobg),
+      painter = painterResource(R.drawable.ic_launcher_kd),
       contentDescription = "KD Music",
-      colorFilter = ColorFilter.tint(tint),
       modifier = Modifier.size(22.dp),
     )
     Spacer(Modifier.width(8.dp))
@@ -940,9 +938,8 @@ private fun InsufficientDataView(
       verticalArrangement = Arrangement.Center,
     ) {
       Image(
-        painter = painterResource(R.drawable.ic_launcher_nobg),
+        painter = painterResource(R.drawable.ic_launcher_kd),
         contentDescription = "KD Music",
-        colorFilter = ColorFilter.tint(palette.accent),
         modifier = Modifier.size(64.dp),
       )
       Spacer(Modifier.height(22.dp))

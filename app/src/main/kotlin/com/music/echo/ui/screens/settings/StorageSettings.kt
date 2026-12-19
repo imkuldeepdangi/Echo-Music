@@ -45,8 +45,6 @@ import echo.music.iad1tya.LocalDatabase
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
-import echo.music.iad1tya.constants.ExportDirectoryUriKey
-import echo.music.iad1tya.constants.ExportingSongIdsKey
 import echo.music.iad1tya.constants.MaxImageCacheSizeKey
 import echo.music.iad1tya.constants.MaxSongCacheSizeKey
 import echo.music.iad1tya.extensions.tryOrNull
@@ -89,52 +87,6 @@ fun StorageSettings(
     rememberPreference(key = MaxImageCacheSizeKey, defaultValue = 256)
   val (maxSongCacheSize, onMaxSongCacheSizeChange) =
     rememberPreference(key = MaxSongCacheSizeKey, defaultValue = 512)
-  val (exportDirectoryUri, onExportDirectoryUriChange) =
-    rememberPreference(
-      key = ExportDirectoryUriKey,
-      defaultValue = "",
-    )
-  val exportingSongIds by rememberPreference(ExportingSongIdsKey, "")
-  val exportDirectoryLauncher =
-    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-      if (uri != null) {
-        try {
-          context.contentResolver.takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-          )
-        } catch (e: SecurityException) {
-          Timber.w(e, "Unable to persist export directory permission")
-          Toast.makeText(context, R.string.system_picker_unavailable, Toast.LENGTH_LONG).show()
-          return@rememberLauncherForActivityResult
-        }
-        onExportDirectoryUriChange(uri.toString())
-      }
-    }
-
-  val pickerNotAvailableMsg = stringResource(R.string.picker_not_available)
-  val exportDirUnavailableMsg = stringResource(R.string.export_directory_unavailable)
-
-  val launchExportPicker: () -> Unit = {
-    exportDirectoryLauncher.launchSafely(null) {
-      val fallbackDir = context.getExternalFilesDir(null)
-      if (fallbackDir != null) {
-        onExportDirectoryUriChange(fallbackDir.toUri().toString())
-        Toast.makeText(context, pickerNotAvailableMsg, Toast.LENGTH_LONG).show()
-      } else {
-        Timber.e("getExternalFilesDir returned null after picker launch failure")
-        Toast.makeText(context, exportDirUnavailableMsg, Toast.LENGTH_LONG).show()
-      }
-    }
-  }
-  var exportPickerAutoOpened by remember { mutableStateOf(false) }
-  LaunchedEffect(autoOpenExportPicker) {
-    if (autoOpenExportPicker && !exportPickerAutoOpened) {
-      exportPickerAutoOpened = true
-      Timber.d("Auto-opening export picker, autoOpenExportPicker=$autoOpenExportPicker")
-      launchExportPicker()
-    }
-  }
 
   var clearDownloads by remember { mutableStateOf(false) }
   var clearCacheDialog by remember { mutableStateOf(false) }

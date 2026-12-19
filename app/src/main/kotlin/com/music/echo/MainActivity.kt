@@ -272,6 +272,7 @@ class MainActivity : ComponentActivity() {
     const val ACTION_OUTPUT_SWITCHER = "echo.music.iad1tya.action.OUTPUT_SWITCHER"
     const val ACTION_SONG_OPTIONS = "echo.music.iad1tya.action.SONG_OPTIONS"
     const val ACTION_LYRICS = "echo.music.iad1tya.action.LYRICS"
+    const val ACTION_OPEN_WIDGET_TARGET = "echo.music.iad1tya.action.OPEN_WIDGET_TARGET"
     const val ACTION_MEDIA_OUTPUT = "com.android.settings.panel.action.MEDIA_OUTPUT"
     const val EXTRA_MEDIA_OUTPUT_PACKAGE_NAME = "com.android.settings.panel.extra.PACKAGE_NAME"
     const val EXTRA_AUTO_START_RECOGNITION = "auto_start_recognition"
@@ -558,7 +559,6 @@ class MainActivity : ComponentActivity() {
         // Run migrations for fresh installs and updates
         context.dataStore.edit { preferences ->
           preferences[echo.music.iad1tya.constants.ForceOpusKey] = true
-          preferences[echo.music.iad1tya.constants.EnableCronetKey] = true
         }
       }
 
@@ -604,68 +604,6 @@ class MainActivity : ComponentActivity() {
           },
           onError = { Log.e("UpdateCheck", "Startup check failed") },
         )
-      }
-    }
-
-    val HasShownBirthdayNotificationKey = remember {
-      androidx.datastore.preferences.core.booleanPreferencesKey("has_shown_birthday_notification")
-    }
-    LaunchedEffect(Unit) {
-      val today = java.time.LocalDate.now()
-      if (today.month == java.time.Month.OCTOBER && today.dayOfMonth == 14) {
-        val prefs = context.dataStore.data.first()
-        val hasShown = prefs[HasShownBirthdayNotificationKey] ?: false
-        if (!hasShown) {
-          if (
-            android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ||
-              androidx.core.content.ContextCompat.checkSelfPermission(
-                context,
-                android.Manifest.permission.POST_NOTIFICATIONS,
-              ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-          ) {
-
-            val channelId = "birthday_channel"
-            val notificationManager =
-              context.getSystemService(android.app.NotificationManager::class.java)
-
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-              val channel =
-                android.app.NotificationChannel(
-                  channelId,
-                  "Birthday",
-                  android.app.NotificationManager.IMPORTANCE_HIGH,
-                )
-              notificationManager.createNotificationChannel(channel)
-            }
-
-            val bitmap =
-              android.graphics.BitmapFactory.decodeResource(
-                context.resources,
-                R.drawable.birthday_image,
-              )
-
-            val notification =
-              androidx.core.app.NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.drawable.echomusicnotification) // Use correct transparent echo icon
-                .setContentTitle("Happy Birthday Aditya!")
-                .setContentText("Today is the developer's birthday!")
-                .setLargeIcon(bitmap)
-                .setStyle(
-                  androidx.core.app.NotificationCompat.BigPictureStyle()
-                    .bigPicture(bitmap)
-                    .bigLargeIcon(null as android.graphics.Bitmap?),
-                )
-                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true)
-                .build()
-
-            notificationManager.notify(1014, notification)
-
-            context.dataStore.edit { preferences ->
-              preferences[HasShownBirthdayNotificationKey] = true
-            }
-          }
-        }
       }
     }
 
@@ -877,8 +815,8 @@ class MainActivity : ComponentActivity() {
         }
         val tabOpenedFromShortcut = remember {
           when (intent?.action) {
-            ACTION_SEARCH -> NavigationTab.LIBRARY
-            ACTION_LIBRARY -> NavigationTab.SEARCH
+            ACTION_SEARCH -> NavigationTab.SEARCH
+            ACTION_LIBRARY -> NavigationTab.LIBRARY
             else -> null
           }
         }
@@ -1029,6 +967,16 @@ class MainActivity : ComponentActivity() {
               ACTION_LYRICS -> {
                 playerBottomSheetState.expandSoft()
                 showLyricsRequested = true
+              }
+              ACTION_OPEN_WIDGET_TARGET -> {
+                val targetType = targetIntent.getStringExtra("extra_widget_target_type")
+                val targetId = targetIntent.getStringExtra("extra_widget_target_id")
+                if (!targetId.isNullOrBlank()) {
+                  val route =
+                    if (targetType == "online") "online_playlist/$targetId"
+                    else "local_playlist/$targetId"
+                  runCatching { navController.navigate(route) }
+                }
               }
             }
           }
@@ -1983,7 +1931,7 @@ class MainActivity : ComponentActivity() {
                     androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 ) {
                   Text(
-                    "Enter the 6-digit Echo Connect code shown on ${pairReq.peer.name} to bind devices and sync.",
+                    "Enter the 6-digit KD Connect code shown on ${pairReq.peer.name} to bind devices and sync.",
                   )
                   androidx.compose.material3.OutlinedTextField(
                     value = codeInput,
@@ -2199,9 +2147,29 @@ class MainActivity : ComponentActivity() {
     val isListenLink =
       uri.pathSegments.firstOrNull() == "listen" ||
         uri.host?.equals("listen", ignoreCase = true) == true
-    if (!listenCode.isNullOrBlank() && isListenLink) {
+    if (isListenLink) {
+      val code = listenCode?.trim()?.uppercase()
+      if (code.isNullOrBlank() || code.length != 8) {
+        android.widget.Toast.makeText(
+            this,
+            R.string.invalid_room_code,
+            android.widget.Toast.LENGTH_LONG,
+          )
+          .show()
+        return
+      }
       val username = dataStore.get(ListenTogetherUsernameKey, "").ifBlank { "Guest" }
-      listenTogetherManager.joinRoom(listenCode, username)
+      android.widget.Toast.makeText(
+          this,
+          getString(R.string.joining_room, code),
+          android.widget.Toast.LENGTH_SHORT,
+        )
+        .show()
+      listenTogetherManager.connect()
+      listenTogetherManager.joinRoom(code, username)
+      // Show the Listen Together screen so join progress / rejection is visible
+      // instead of failing silently behind whatever screen was open.
+      navController.navigate("listen_together_from_topbar")
       return
     }
 

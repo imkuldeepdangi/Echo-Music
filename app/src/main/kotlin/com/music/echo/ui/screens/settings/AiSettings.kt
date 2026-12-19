@@ -77,8 +77,9 @@ fun AiSettings(
   var translateMode by rememberPreference(TranslateModeKey, "Literal")
   var autoTranslate by rememberPreference(AutoTranslateKey, false)
   var aiRecommendations by rememberPreference(AiRecommendationsKey, false)
-  var createFromTasteDaily by
-    rememberPreference(echo.music.iad1tya.constants.CreateFromTasteDailyKey, false)
+  var lastFmUsername by
+    rememberPreference(echo.music.iad1tya.constants.LastFMUsernameKey, "")
+  var showLastFmUsernameDialog by rememberSaveable { mutableStateOf(false) }
   var deeplApiKey by rememberPreference(DeeplApiKey, "")
   var deeplFormality by rememberPreference(DeeplFormalityKey, "default")
 
@@ -820,18 +821,32 @@ fun AiSettings(
           )
           add(
             Material3SettingsItem(
+              isHighlighted = (highlightKey == "Create from Taste"),
               icon = painterResource(R.drawable.tast),
               tintIcon = false,
               iconShape = androidx.compose.foundation.shape.CircleShape,
               title = { Text("Create from Taste") },
-              description = { Text("Daily update of a playlist from your taste history") },
-              trailingContent = {
-                EchoSwitch(
-                  checked = createFromTasteDaily,
-                  onCheckedChange = { createFromTasteDaily = it },
+              description = {
+                Text("Generate a playlist now from your listening taste history")
+              },
+              onClick = { showTasteGenerationDialog = true },
+            ),
+          )
+          add(
+            Material3SettingsItem(
+              isHighlighted = (highlightKey == "Last.fm username"),
+              icon = painterResource(R.drawable.ic_lastfm),
+              title = { Text("Last.fm username") },
+              description = {
+                Text(
+                  if (lastFmUsername.isBlank()) {
+                    "Not set. Used to enrich Create from Taste and KD Wrapped with your Last.fm top artists and tracks."
+                  } else {
+                    lastFmUsername
+                  },
                 )
               },
-              onClick = { createFromTasteDaily = !createFromTasteDaily },
+              onClick = { showLastFmUsernameDialog = true },
             ),
           )
         },
@@ -846,7 +861,34 @@ fun AiSettings(
     if (showTasteGenerationDialog) {
       echo.music.iad1tya.ui.component.CreateFromTasteDialog(
         onDismiss = { showTasteGenerationDialog = false },
-        onPlaylistCreated = { showTasteGenerationDialog = false },
+        onPlaylistCreated = {
+          showTasteGenerationDialog = false
+          android.widget.Toast.makeText(
+              context,
+              "Taste playlist created",
+              android.widget.Toast.LENGTH_SHORT,
+            )
+            .show()
+        },
+      )
+    }
+
+    if (showLastFmUsernameDialog) {
+      TextFieldDialog(
+        title = { Text("Last.fm username") },
+        icon = { Icon(painterResource(R.drawable.ic_lastfm), null) },
+        initialTextFieldValue = TextFieldValue(text = lastFmUsername),
+        isInputValid = { it.trim().none { ch -> ch.isWhitespace() } },
+        onReset =
+          if (lastFmUsername.isNotEmpty()) {
+            { lastFmUsername = "" }
+          } else null,
+        resetText = stringResource(R.string.remove),
+        onDone = {
+          lastFmUsername = it.trim().removePrefix("@")
+          showLastFmUsernameDialog = false
+        },
+        onDismiss = { showLastFmUsernameDialog = false },
       )
     }
 

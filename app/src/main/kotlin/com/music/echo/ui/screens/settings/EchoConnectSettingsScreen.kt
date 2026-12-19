@@ -84,7 +84,7 @@ fun EchoConnectSettingsScreen(
 
   Column(modifier = Modifier.fillMaxSize()) {
     TopAppBar(
-      title = { Text("Echo Connect") },
+      title = { Text("KD Connect") },
       navigationIcon = {
         IconButton(
           onClick = navController::navigateUp,
@@ -134,13 +134,14 @@ fun EchoConnectSettingsScreen(
           }
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = "Echo Connect",
+              text = "KD Connect",
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.SemiBold,
             )
             Text(
               text =
-                "Auto-syncs Google account, local playlists, podcasts, and playback every 5 minutes.",
+                "Auto-syncs Google account, local playlists, podcasts, and playback every 5 minutes. " +
+                  "Only the paired device (6-digit code) can control or sync — other devices on your Wi-Fi are rejected.",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

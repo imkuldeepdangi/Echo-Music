@@ -34,7 +34,7 @@ object AiRecommendationHelper {
       .writeTimeout(30, TimeUnit.SECONDS)
       .build()
 
-  private const val PLAYLIST_NAME = "From your taste by Echo Music"
+  private const val PLAYLIST_NAME = "From your taste by KD Music"
 
   suspend fun generateRecommendations(context: Context, onLog: (suspend (String) -> Unit)? = null) =
     withContext(Dispatchers.IO) {
@@ -78,13 +78,10 @@ object AiRecommendationHelper {
           .trimIndent()
 
       // 2. Query AI Provider
-      onLog?.invoke("Connecting to AI Provider...")
       val aiProvider = context.dataStore.get(AiProviderKey, "OpenRouter")
+      onLog?.invoke("Connecting to AI Provider ($aiProvider)...")
       val jsonOutput =
-        if (aiProvider == "Puter") {
-          // Future Puter Implementation
-          "[]"
-        } else {
+        run {
           val apiKey = context.dataStore.get(OpenRouterApiKey, "")
           val baseUrl =
             context.dataStore.get(
@@ -94,7 +91,7 @@ object AiRecommendationHelper {
           val model = context.dataStore.get(OpenRouterModelKey, "openrouter/free")
 
           if (apiKey.isEmpty()) {
-            onLog?.invoke("API Key is missing.")
+            onLog?.invoke("API key/token is missing for $aiProvider. Please set it in Settings > AI.")
             return@withContext
           }
 
@@ -131,7 +128,7 @@ object AiRecommendationHelper {
 
           val response = client.newCall(request).execute()
           if (!response.isSuccessful) {
-            onLog?.invoke("AI Request failed: ${response.code}")
+            onLog?.invoke("AI Request failed: ${response.code} " + (response.body?.string()?.take(200) ?: ""))
             return@withContext
           }
 

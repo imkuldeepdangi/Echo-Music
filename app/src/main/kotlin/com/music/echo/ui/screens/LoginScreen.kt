@@ -143,6 +143,15 @@ fun LoginScreen(navController: NavController) {
         }
         .onFailure { error ->
           Timber.e(error, "Login: Authentication validation failed, saving fallback and returning")
+          // Do not pretend this fully succeeded: the cookie is saved, but
+          // account verification failed, so signed-in features may not work.
+          android.widget.Toast.makeText(
+              context,
+              "Login could not be verified. It was saved, but signed-in features may not work. " +
+                "Check your connection and try logging in again if needed.",
+              android.widget.Toast.LENGTH_LONG,
+            )
+            .show()
           val newAccount =
             AccountData(
               name = accountName.ifBlank { "YouTube Music" },
@@ -211,6 +220,22 @@ fun LoginScreen(navController: NavController) {
                 Timber.w(e, "Cannot open external URL: $url")
               }
               return true
+            }
+
+            override fun onReceivedError(
+              view: WebView,
+              request: WebResourceRequest,
+              error: android.webkit.WebResourceError,
+            ) {
+              if (request.isForMainFrame) {
+                Timber.w("Login WebView error: ${error.errorCode} ${error.description}")
+                android.widget.Toast.makeText(
+                    context,
+                    "Login page failed to load. Check your connection and try again.",
+                    android.widget.Toast.LENGTH_LONG,
+                  )
+                  .show()
+              }
             }
 
             override fun onPageFinished(view: WebView, url: String?) {

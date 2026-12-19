@@ -66,7 +66,6 @@ import echo.music.iad1tya.constants.ContentCountryKey
 import echo.music.iad1tya.constants.ContentLanguageKey
 import echo.music.iad1tya.constants.CountryCodeToName
 import echo.music.iad1tya.constants.EnableBetterLyricsKey
-import echo.music.iad1tya.constants.EnableCronetKey
 import echo.music.iad1tya.constants.EnableKugouKey
 import echo.music.iad1tya.constants.EnableLrcLibKey
 import echo.music.iad1tya.constants.EnablePaxsenixKey
@@ -179,8 +178,6 @@ fun ContentSettings(
   val (suggestionRegion, onSuggestionRegionChange) =
     rememberPreference(key = SuggestionRegionKey, defaultValue = "system")
   val (forceOpus, onForceOpusChange) = rememberPreference(key = ForceOpusKey, defaultValue = true)
-  val (enableCronet, onEnableCronetChange) =
-    rememberPreference(key = EnableCronetKey, defaultValue = true)
   val (hideExplicit, onHideExplicitChange) =
     rememberPreference(key = HideExplicitKey, defaultValue = false)
   val (hideVideoSongs, onHideVideoSongsChange) =
@@ -714,32 +711,7 @@ fun ContentSettings(
             },
             onClick = { onForceOpusChange(!forceOpus) },
           ),
-          Material3SettingsItem(
-            isHighlighted = (highlightKey == "Enable HTTP/3 (Cronet)"),
-            icon = painterResource(R.drawable.speed),
-            title = { Text("Enable HTTP/3 (Cronet)") },
-            description = {
-              Text("Use QUIC over UDP for zero-latency streaming (Restart required)")
-            },
-            trailingContent = {
-              EchoSwitch(
-                checked = enableCronet,
-                onCheckedChange = onEnableCronetChange,
-                thumbContent = {
-                  Icon(
-                    painter =
-                      painterResource(
-                        id = if (enableCronet) R.drawable.check else R.drawable.close,
-                      ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                  )
-                },
-              )
-            },
-            onClick = { onEnableCronetChange(!enableCronet) },
-          ),
-          Material3SettingsItem(
+                    Material3SettingsItem(
             isHighlighted = (highlightKey == stringResource(R.string.content_language)),
             icon = painterResource(R.drawable.language),
             title = { Text(stringResource(R.string.content_language)) },

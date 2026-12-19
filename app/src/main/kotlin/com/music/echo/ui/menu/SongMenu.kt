@@ -65,9 +65,6 @@ import echo.music.iad1tya.LocalListenTogetherManager
 import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.LocalSyncUtils
 import echo.music.iad1tya.R
-import echo.music.iad1tya.constants.ExportDirectoryUriKey
-import echo.music.iad1tya.constants.ExportedSongIdsKey
-import echo.music.iad1tya.constants.ExportingSongIdsKey
 import echo.music.iad1tya.constants.ListItemHeight
 import echo.music.iad1tya.constants.ListThumbnailSize
 import echo.music.iad1tya.db.entities.ArtistEntity
@@ -119,17 +116,6 @@ fun SongMenu(
   val listenTogetherManager = LocalListenTogetherManager.current
   val scope = rememberCoroutineScope()
 
-  val enableExportAsMp3 = false // KD Music v1.0.4: audio export removed
-  val (exportDirectoryUri) = rememberPreference(key = ExportDirectoryUriKey, defaultValue = "")
-  val (exportingSongIds) = rememberPreference(key = ExportingSongIdsKey, defaultValue = "")
-  val (exportedSongIds) = rememberPreference(key = ExportedSongIdsKey, defaultValue = "")
-  val (exportProgressRaw) =
-    rememberPreference(key = echo.music.iad1tya.constants.ExportProgressKey, defaultValue = "")
-
-  val isExporting =
-    remember(exportingSongIds, song.id) { exportingSongIds.split(",").contains(song.id) }
-  val isExported =
-    remember(exportedSongIds, song.id) { exportedSongIds.split(",").contains(song.id) }
 
   val isExcludedFromRecommendations by
     produceState(initialValue = false, song.id) {
@@ -140,57 +126,6 @@ fun SongMenu(
         }
     }
 
-  var showReExportDialog by
-    androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-  if (showReExportDialog) {
-    androidx.compose.material3.AlertDialog(
-      onDismissRequest = { showReExportDialog = false },
-      title = { androidx.compose.material3.Text("Re-export") },
-      text = { androidx.compose.material3.Text("Wanna re-export it again?") },
-      confirmButton = {
-        androidx.compose.material3.Button(
-          onClick = {
-            showReExportDialog = false
-            if (exportDirectoryUri.isBlank()) {
-              android.widget.Toast.makeText(
-                  context,
-                  context.getString(R.string.export_directory_not_set),
-                  android.widget.Toast.LENGTH_SHORT,
-                )
-                .show()
-              onDismiss()
-            } else {
-              onDismiss()
-              echo.music.iad1tya.playback.AudioExportService.start(
-                context = context,
-                songId = song.id,
-                songTitle = song.song.title,
-                songArtist = song.artists.joinToString(", ") { it.name },
-                songAlbum = song.song.albumName ?: "",
-                artworkUrl = song.thumbnailUrl ?: "",
-                targetDirectoryUri = exportDirectoryUri,
-              )
-            }
-          },
-        ) {
-          androidx.compose.material3.Text("Yes")
-        }
-      },
-      dismissButton = {
-        androidx.compose.material3.OutlinedButton(onClick = { showReExportDialog = false }) {
-          androidx.compose.material3.Text("No")
-        }
-      },
-    )
-  }
-  val exportProgress =
-    remember(exportProgressRaw, song.id) {
-      exportProgressRaw
-        .split(",")
-        .find { it.startsWith("${song.id}:") }
-        ?.substringAfter(":")
-        ?.toIntOrNull()
-    }
 
   var refetchIconDegree by remember { mutableFloatStateOf(0f) }
 
@@ -804,77 +739,6 @@ fun SongMenu(
       }
     }
 
-    if (enableExportAsMp3 && !song.song.isLocal) {
-      item { Spacer(modifier = Modifier.height(12.dp)) }
-      item {
-        Material3MenuGroup(
-          items =
-            listOf(
-              when {
-                isExporting ->
-                  Material3MenuItemData(
-                    title = {
-                      val text = stringResource(R.string.exporting)
-                      Text(text = if (exportProgress != null) "$text • $exportProgress%" else text)
-                    },
-                    icon = {
-                      CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp,
-                        progress = { if (exportProgress != null) exportProgress / 100f else 0f },
-                      )
-                    },
-                    onClick = {},
-                  )
-                isExported ->
-                  Material3MenuItemData(
-                    title = { Text(text = stringResource(R.string.action_exported)) },
-                    icon = {
-                      Icon(
-                        painter = painterResource(R.drawable.folder_managed),
-                        contentDescription = null,
-                      )
-                    },
-                    onClick = { showReExportDialog = true },
-                  )
-                else ->
-                  Material3MenuItemData(
-                    title = { Text(text = stringResource(R.string.action_export)) },
-                    description = { Text(text = stringResource(R.string.export_desc)) },
-                    icon = {
-                      Icon(
-                        painter = painterResource(R.drawable.file_export),
-                        contentDescription = null,
-                      )
-                    },
-                    onClick = {
-                      if (exportDirectoryUri.isBlank()) {
-                        android.widget.Toast.makeText(
-                            context,
-                            context.getString(R.string.export_directory_not_set),
-                            android.widget.Toast.LENGTH_SHORT,
-                          )
-                          .show()
-                        onDismiss()
-                      } else {
-                        onDismiss()
-                        echo.music.iad1tya.playback.AudioExportService.start(
-                          context = context,
-                          songId = song.id,
-                          songTitle = song.song.title,
-                          songArtist = song.artists.joinToString(", ") { it.name },
-                          songAlbum = song.song.albumName ?: "",
-                          artworkUrl = song.thumbnailUrl ?: "",
-                          targetDirectoryUri = exportDirectoryUri,
-                        )
-                      }
-                    },
-                  )
-              },
-            ),
-        )
-      }
-    }
 
     item { Spacer(modifier = Modifier.height(12.dp)) }
 

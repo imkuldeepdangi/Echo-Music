@@ -120,7 +120,6 @@ import echo.music.iad1tya.constants.ShowBottomPlaylistKey
 import echo.music.iad1tya.constants.ShowCachedPlaylistKey
 import echo.music.iad1tya.constants.ShowCommentButtonKey
 import echo.music.iad1tya.constants.ShowDownloadedPlaylistKey
-import echo.music.iad1tya.constants.ShowExportedPlaylistKey
 import echo.music.iad1tya.constants.ShowLikedPlaylistKey
 import echo.music.iad1tya.constants.ShowTopPlaylistKey
 import echo.music.iad1tya.constants.SliderStyle
@@ -302,8 +301,6 @@ fun AppearanceSettings(
     rememberPreference(ShowLikedPlaylistKey, defaultValue = true)
   val (showDownloadedPlaylist, onShowDownloadedPlaylistChange) =
     rememberPreference(ShowDownloadedPlaylistKey, defaultValue = true)
-  val (showExportedPlaylist, onShowExportedPlaylistChange) =
-    rememberPreference(ShowExportedPlaylistKey, defaultValue = true)
   val (showTopPlaylist, onShowTopPlaylistChange) =
     rememberPreference(ShowTopPlaylistKey, defaultValue = true)
   val (showBottomPlaylist, onShowBottomPlaylistChange) =
@@ -1958,29 +1955,6 @@ fun AppearanceSettings(
                       )
                     },
                     onClick = { onShowDownloadedPlaylistChange(!showDownloadedPlaylist) },
-                  ),
-                  Material3SettingsItem(
-                    isHighlighted = (activeHighlightKey == stringResource(R.string.action_exported)),
-                    icon = painterResource(R.drawable.download),
-                    title = { Text(stringResource(R.string.action_exported)) },
-                    description = { Text(stringResource(R.string.action_exported_desc)) },
-                    trailingContent = {
-                      Switch(
-                        checked = showExportedPlaylist,
-                        onCheckedChange = onShowExportedPlaylistChange,
-                        thumbContent = {
-                          Icon(
-                            painter =
-                              painterResource(
-                                id = if (showExportedPlaylist) R.drawable.check else R.drawable.close,
-                              ),
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize),
-                          )
-                        },
-                      )
-                    },
-                    onClick = { onShowExportedPlaylistChange(!showExportedPlaylist) },
                   ),
                   Material3SettingsItem(
                     isHighlighted = (activeHighlightKey == stringResource(R.string.show_top_playlist)),
