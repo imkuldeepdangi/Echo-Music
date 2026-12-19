@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_vintage_cream_bg"
-    android:padding="10dp"
+    android:padding="12dp"
     android:theme="@style/Theme.Widget.echomusic">
 
     <LinearLayout
@@ -21,16 +21,16 @@
 
             <ImageView
                 android:id="@+id/widget_vinyl_disc"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
+                android:layout_width="84dp"
+                android:layout_height="84dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/widget_turntable_default_art"
                 android:contentDescription="@string/album_art" />
 
             <ImageView
                 android:id="@+id/widget_tonearm"
-                android:layout_width="58dp"
-                android:layout_height="58dp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:layout_gravity="top|end"
                 android:layout_marginTop="2dp"
                 android:layout_marginEnd="2dp"
@@ -53,11 +53,12 @@
                 android:id="@+id/widget_song_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="marquee"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:singleLine="true"
                 android:text="@string/app_name"
                 android:textColor="#26140A"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <!-- Artist Name -->
@@ -68,10 +69,11 @@
                 android:layout_marginTop="1dp"
                 android:layout_marginBottom="5dp"
                 android:ellipsize="end"
+                android:maxLines="1"
                 android:singleLine="true"
                 android:text=""
                 android:textColor="#593B28"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="italic" />
 
             <!-- Progress Bar Track -->

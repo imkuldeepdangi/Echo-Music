@@ -392,10 +392,10 @@
     <string name="recognition_notification_processing">正在识别…</string>
     <string name="recognition_notification_no_match">未找到匹配项</string>
     <string name="recognition_notification_failed">识别失败</string>
-    <string name="listen_on_echo_music">在 Echo Music 中收听</string>
+    <string name="listen_on_echo_music">在 KD Music 中收听</string>
     <string name="qs_tile_music_recognizer">识别音乐</string>
-    <string name="echo_brain_beta">Echo Brain（测试版）</string>
-    <string name="echo_brain_enable">启用 Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain（测试版）</string>
+    <string name="echo_brain_enable">启用 KD Brain</string>
     <string name="echo_brain_enable_desc">根据你的收听习惯自动加入 AI 推荐</string>
     <string name="echo_brain_profile_statistics">配置文件统计</string>
     <string name="echo_brain_learning_level">学习等级</string>

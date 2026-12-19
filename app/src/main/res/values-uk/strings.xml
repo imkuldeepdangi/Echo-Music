@@ -388,10 +388,10 @@
     <string name="spotify_waiting_for_login">Очікування входу в Spotify</string>
     <string name="export_directory_unavailable">Не вдалося отримати доступ до папки експорту на цьому пристрої. Будь ласка, вкажіть її вручну.</string>
     <string name="loading">Завантаження</string>
-    <string name="listen_on_echo_music">Слухати на Echo Music</string>
+    <string name="listen_on_echo_music">Слухати на KD Music</string>
     <string name="qs_tile_music_recognizer">Розпізнати музику</string>
-    <string name="echo_brain_beta">Echo Brain (Бета)</string>
-    <string name="echo_brain_enable">Увімкнути Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (Бета)</string>
+    <string name="echo_brain_enable">Увімкнути KD Brain</string>
     <string name="echo_brain_enable_desc">Автоматично додавати пропозиції на основі ШІ, враховуючи ваші музичні вподобання</string>
     <string name="echo_brain_profile_statistics">Статистика профілю</string>
     <string name="echo_brain_learning_level">Рівень навчання</string>

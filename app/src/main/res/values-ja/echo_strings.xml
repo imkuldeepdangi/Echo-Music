@@ -287,7 +287,7 @@
     <string name="listen_together">Listen Together</string>
     <string name="decryption_library_pipepipe_api">PipePipe API</string>
     <string name="play_pause">再生/停止</string>
-    <string name="wrapped_intro_title">echomusic</string>
+    <string name="wrapped_intro_title">KD Music</string>
     <string name="apple_music_style">Apple Music</string>
     <string name="karaoke">カラオケ</string>
     <string name="none">なし</string>
@@ -311,7 +311,7 @@
     <string name="next">次へ</string>
     <string name="like">高評価</string>
     <string name="not_playing">再生していません</string>
-    <string name="widget_music_player">音楽プレーヤー</string>
+    <string name="widget_music_player">KD 音楽プレーヤー</string>
     <string name="listen_together_server_url">サーバーURL</string>
     <string name="listen_together_choose_server">サーバーを選択</string>
     <string name="listen_together_custom_server">カスタムサーバー</string>
@@ -398,7 +398,7 @@
     <string name="delete_profile_desc">プロファイルを削除</string>
     <string name="import_error_title">インポートエラー</string>
     <string name="copy_error">コピーエラー</string>
-    <string name="widget_turntable">ターンテーブル</string>
+    <string name="widget_turntable">KD ターンテーブル</string>
     <string name="widget_description">再生コントロール付きのウィジェット</string>
     <string name="turntable_widget_description">再生と高評価の操作ができる円形のウィジェット</string>
     <string name="player_client_android_vr_desc">最速のオプションです。署名の復号を行わず、ストリームURLを直接使用します。ほとんどのユーザーにおすすめです。</string>
@@ -441,8 +441,8 @@
     <string name="wrapped_total_songs_subtitle">ユニークな曲数</string>
     <string name="wrapped_intro_subtitle">これまでに聴いてきた音楽を振り返りましょう</string>
     <string name="wrapped_intro_button">さあ、始めよう！</string>
-    <string name="wrapped_end_thanks">echomusicで聴いてくれてありがとう！</string>
-    <string name="wrapped_logo_content_description">echomusicロゴ</string>
+    <string name="wrapped_end_thanks">KD Musicで聴いてくれてありがとう！</string>
+    <string name="wrapped_logo_content_description">KD Musicロゴ</string>
     <string name="wrapped_ready_title">あなたのWrappedが完成しました！</string>
     <string name="wrapped_ready_subtitle">今年あなたが夢中になった音楽を見てみましょう。</string>
     <string name="wrapped_thank_you">聴いてくれてありがとう</string>
@@ -469,9 +469,9 @@
     <string name="error_copied">エラー情報をクリップボードにコピーしました</string>
     <string name="error_copy_hint">エラー情報をコピーして、開発者が問題を特定できるようにします</string>
     <string name="no_song_playing">再生中の曲はありません</string>
-    <string name="tap_to_open">タップしてechomusicを開く</string>
+    <string name="tap_to_open">タップしてKD Musicを開く</string>
     <string name="previous">前へ</string>
-    <string name="tap_to_play">タップしてechomusicを開く</string>
+    <string name="tap_to_play">タップしてKD Musicを開く</string>
     <string name="queue_widget_description">再生キューを確認できる音楽プレーヤー</string>
     <string name="listen_together_you_are_host">あなたはホストです</string>
     <string name="listen_together_you_are_guest">あなたはゲストです</string>

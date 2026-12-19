@@ -61,7 +61,7 @@
             android:maxLines="1"
             android:text="@string/tap_to_open"
             android:textColor="@color/widget_text_subtitle"
-            android:textSize="11.5sp" />
+            android:textSize="12sp" />
 
         <!-- Control Bar (Shuffle, Prev, Play/Pause, Next, Repeat) -->
         <LinearLayout
@@ -74,8 +74,8 @@
             <!-- Shuffle Button -->
             <FrameLayout
                 android:id="@+id/widget_shuffle_button"
-                android:layout_width="30dp"
-                android:layout_height="30dp">
+                android:layout_width="32dp"
+                android:layout_height="32dp">
 
                 <ImageView
                     android:id="@+id/widget_shuffle_icon"
@@ -95,8 +95,8 @@
             <!-- Previous Button -->
             <FrameLayout
                 android:id="@+id/widget_prev_button"
-                android:layout_width="30dp"
-                android:layout_height="30dp">
+                android:layout_width="32dp"
+                android:layout_height="32dp">
 
                 <ImageView
                     android:layout_width="20dp"
@@ -115,8 +115,8 @@
             <!-- Play/Pause Button -->
             <FrameLayout
                 android:id="@+id/widget_play_pause_button"
-                android:layout_width="36dp"
-                android:layout_height="36dp">
+                android:layout_width="38dp"
+                android:layout_height="38dp">
 
                 <ImageView
                     android:id="@+id/widget_play_pause_icon"
@@ -136,8 +136,8 @@
             <!-- Next Button -->
             <FrameLayout
                 android:id="@+id/widget_next_button"
-                android:layout_width="30dp"
-                android:layout_height="30dp">
+                android:layout_width="32dp"
+                android:layout_height="32dp">
 
                 <ImageView
                     android:layout_width="20dp"
@@ -156,8 +156,8 @@
             <!-- Repeat Button -->
             <FrameLayout
                 android:id="@+id/widget_repeat_button"
-                android:layout_width="30dp"
-                android:layout_height="30dp">
+                android:layout_width="32dp"
+                android:layout_height="32dp">
 
                 <ImageView
                     android:id="@+id/widget_repeat_icon"

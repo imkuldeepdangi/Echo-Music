@@ -6,8 +6,8 @@
     android:orientation="vertical"
     android:gravity="center_vertical"
     android:background="@drawable/widget_background"
-    android:paddingStart="10dp"
-    android:paddingEnd="10dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
     android:paddingTop="8dp"
     android:paddingBottom="8dp"
     android:theme="@style/Theme.Widget.echomusic">
@@ -39,7 +39,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/not_playing"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 android:textColor="@color/widget_text_primary"
                 android:maxLines="1"
@@ -51,22 +51,22 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:text="@string/choose_something_below"
-                android:textSize="10.5sp"
+                android:textSize="12sp"
                 android:textColor="@color/widget_text_secondary"
                 android:maxLines="1"
                 android:ellipsize="end" />
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
+                android:layout_height="36dp"
                 android:layout_marginTop="4dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
                 <FrameLayout
                     android:id="@+id/widget_playlist_prev_container"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp">
+                    android:layout_width="36dp"
+                    android:layout_height="36dp">
                     <ImageView
                         android:layout_width="16dp"
                         android:layout_height="16dp"
@@ -77,8 +77,8 @@
 
                 <FrameLayout
                     android:id="@+id/widget_playlist_play_pause_container"
-                    android:layout_width="34dp"
-                    android:layout_height="24dp"
+                    android:layout_width="44dp"
+                    android:layout_height="36dp"
                     android:layout_marginStart="3dp"
                     android:layout_marginEnd="3dp"
                     android:background="@drawable/widget_play_pill_bg">
@@ -93,8 +93,8 @@
 
                 <FrameLayout
                     android:id="@+id/widget_playlist_next_container"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp">
+                    android:layout_width="36dp"
+                    android:layout_height="36dp">
                     <ImageView
                         android:layout_width="16dp"
                         android:layout_height="16dp"
@@ -104,8 +104,8 @@
                 </FrameLayout>
 
                 <FrameLayout
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_marginStart="3dp">
                     <ImageButton
                         android:id="@+id/widget_playlist_like_button"
@@ -146,6 +146,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:orientation="vertical"
+        android:gravity="center_horizontal"
         android:visibility="gone">
 
         <LinearLayout

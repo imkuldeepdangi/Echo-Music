@@ -415,10 +415,10 @@
     <string name="recognition_notification_processing">Kinikilala…</string>
     <string name="recognition_notification_no_match">Walang nakitang katugma</string>
     <string name="recognition_notification_failed">Nabigo ang pagkilala</string>
-    <string name="listen_on_echo_music">Pakinggan sa Echo Music</string>
+    <string name="listen_on_echo_music">Pakinggan sa KD Music</string>
     <string name="qs_tile_music_recognizer">Kilalanin ang musika</string>
-    <string name="echo_brain_beta">Echo Brain (Beta)</string>
-    <string name="echo_brain_enable">Paganahin ang Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (Beta)</string>
+    <string name="echo_brain_enable">Paganahin ang KD Brain</string>
     <string name="echo_brain_enable_desc">Awtomatikong magdagdag ng mga rekomendasyon ng AI batay sa iyong mga nakagawian sa pakikinig</string>
     <string name="echo_brain_profile_statistics">Mga Estadistika ng Profile</string>
     <string name="echo_brain_learning_level">Antas ng Pagkatuto</string>

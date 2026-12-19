@@ -389,10 +389,10 @@
     <string name="recognition_notification_processing">Đang nhận diện…</string>
     <string name="recognition_notification_no_match">Không tìm thấy kết quả phù hợp</string>
     <string name="recognition_notification_failed">Nhận diện thất bại</string>
-    <string name="listen_on_echo_music">Nghe trên Echo Music</string>
+    <string name="listen_on_echo_music">Nghe trên KD Music</string>
     <string name="qs_tile_music_recognizer">Nhận diện nhạc</string>
-    <string name="echo_brain_beta">Echo Brain (Beta)</string>
-    <string name="echo_brain_enable">Bật Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (Beta)</string>
+    <string name="echo_brain_enable">Bật KD Brain</string>
     <string name="echo_brain_enable_desc">Tự động thêm các đề xuất của AI dựa trên thói quen nghe nhạc của bạn</string>
     <string name="echo_brain_profile_statistics">Thống kê hồ sơ</string>
     <string name="echo_brain_learning_level">Mức độ học hỏi</string>

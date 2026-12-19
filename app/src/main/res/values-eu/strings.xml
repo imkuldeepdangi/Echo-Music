@@ -393,10 +393,10 @@
     <string name="recognition_notification_processing">Identifikatzen…</string>
     <string name="recognition_notification_no_match">Ez da bat datorrenik aurkitu</string>
     <string name="recognition_notification_failed">Ezin izan da ezagutu</string>
-    <string name="listen_on_echo_music">Entzun Echo Music-en</string>
+    <string name="listen_on_echo_music">Entzun KD Music-en</string>
     <string name="qs_tile_music_recognizer">Ezagutu musika</string>
-    <string name="echo_brain_beta">Echo Brain (Beta)</string>
-    <string name="echo_brain_enable">Gaitu Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (Beta)</string>
+    <string name="echo_brain_enable">Gaitu KD Brain</string>
     <string name="echo_brain_enable_desc">Txertatu automatikoki AAren gomendioak zure entzute-ohituretan oinarrituta</string>
     <string name="echo_brain_profile_statistics">Profilaren estatistikak</string>
     <string name="echo_brain_learning_level">Ikaskuntza-maila</string>

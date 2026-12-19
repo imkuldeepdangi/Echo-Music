@@ -423,10 +423,10 @@
     <string name="recognition_notification_processing">Rozpoznáva sa…</string>
     <string name="recognition_notification_no_match">Nenašla sa žiadna zhoda</string>
     <string name="recognition_notification_failed">Rozpoznávanie zlyhalo</string>
-    <string name="listen_on_echo_music">Počúvať v Echo Music</string>
+    <string name="listen_on_echo_music">Počúvať v KD Music</string>
     <string name="qs_tile_music_recognizer">Rozpoznať hudbu</string>
-    <string name="echo_brain_beta">Echo Brain (Beta)</string>
-    <string name="echo_brain_enable">Povoliť Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (Beta)</string>
+    <string name="echo_brain_enable">Povoliť KD Brain</string>
     <string name="echo_brain_enable_desc">Automaticky pridávať odporúčania umelej inteligencie podľa vašich návykov pri počúvaní</string>
     <string name="echo_brain_profile_statistics">Štatistiky profilu</string>
     <string name="echo_brain_learning_level">Úroveň učenia</string>

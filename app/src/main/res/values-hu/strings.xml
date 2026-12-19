@@ -402,10 +402,10 @@
     <string name="recognition_notification_processing">Azonosítás…</string>
     <string name="recognition_notification_no_match">Nincs találat</string>
     <string name="recognition_notification_failed">A felismerés sikertelen</string>
-    <string name="listen_on_echo_music">Meghallgatás az Echo Musicban</string>
+    <string name="listen_on_echo_music">Meghallgatás az KD Musicban</string>
     <string name="qs_tile_music_recognizer">Zene felismerése</string>
-    <string name="echo_brain_beta">Echo Brain (béta)</string>
-    <string name="echo_brain_enable">Echo Brain engedélyezése</string>
+    <string name="echo_brain_beta">KD Brain (béta)</string>
+    <string name="echo_brain_enable">KD Brain engedélyezése</string>
     <string name="echo_brain_enable_desc">MI-alapú ajánlások automatikus beillesztése a hallgatási szokásaid alapján</string>
     <string name="echo_brain_profile_statistics">Profilstatisztikák</string>
     <string name="echo_brain_learning_level">Tanulási szint</string>

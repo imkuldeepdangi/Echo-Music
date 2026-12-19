@@ -455,14 +455,14 @@
     <string name="wrapped_total_artists_subtitle">هنرمند متمایز</string>
     <string name="wrapped_total_songs_title">شما گوش داده‌اید به</string>
     <string name="wrapped_total_songs_subtitle">آهنگ متمایز</string>
-    <string name="wrapped_intro_title">مرور سالانه echomusic</string>
+    <string name="wrapped_intro_title">مرور سالانه KD Music</string>
     <string name="wrapped_intro_subtitle">وقتشه ببینیم امسال به چه چیزهایی گوش دادی</string>
     <string name="wrapped_intro_button">بزن بریم!</string>
-    <string name="wrapped_end_thanks">ممنون که با echomusic همراه بودید!</string>
+    <string name="wrapped_end_thanks">ممنون که با KD Music همراه بودید!</string>
     <string name="wrapped_end_create_playlist">ساخت لیست پخش مرور سالانه شما</string>
     <string name="wrapped_end_creating_playlist">در حال ساخت…</string>
     <string name="wrapped_end_playlist_saved">لیست پخش ذخیره شد</string>
-    <string name="wrapped_logo_content_description">لوگوی echomusic</string>
+    <string name="wrapped_logo_content_description">لوگوی KD Music</string>
     <string name="wrapped_year">۲۰۲۵</string>
     <string name="wrapped_ready_title">مرور سالانه شما آماده است!</string>
     <string name="wrapped_ready_subtitle">زمان دیدن چیزهایی که امسال عاشقشون بودی فرا رسید.</string>
@@ -560,18 +560,18 @@
     <!-- Widget strings -->
     <string name="album_art">کاور آلبوم</string>
     <string name="no_song_playing">آهنگی در حال پخش نیست</string>
-    <string name="tap_to_open">برای باز کردن echomusic ضربه بزنید</string>
+    <string name="tap_to_open">برای باز کردن KD Music ضربه بزنید</string>
     <string name="previous">قبلی</string>
     <string name="play_pause">پخش/توقف</string>
     <string name="next">بعدی</string>
     <string name="like">پسندیدن</string>
     <string name="not_playing">آهنگی در حال پخش نیست</string>
-    <string name="tap_to_play">برای باز کردن echomusic ضربه بزنید</string>
+    <string name="tap_to_play">برای باز کردن KD Music ضربه بزنید</string>
     <string name="widget_description">ویجت پلیر موسیقی به همراه کنترل‌های پخش</string>
     <string name="queue_widget_description">ویجت پلیر موسیقی با امکان پیش‌نمایش صف پخش</string>
     <string name="turntable_widget_description">ویجت دایره‌ای موسیقی با کنترل‌های پخش و لایک</string>
-    <string name="widget_music_player">پلیر موسیقی</string>
-    <string name="widget_turntable">گرامافون (چرخان)</string>
+    <string name="widget_music_player">KD پلیر موسیقی</string>
+    <string name="widget_turntable">KD گرامافون (چرخان)</string>
 
     <!-- Player Client Settings -->
     <string name="player_client">کلاینت پخش‌کننده</string>
@@ -970,7 +970,7 @@
     <string name="local_songs_empty_desc">تنظیمات را از نوار بالایی باز کرده و یک اسکن دستگاه اجرا کنید تا فایل‌های صوتی آفلاین در این دستگاه پیدا شوند.</string>
     <string name="local_songs_no_matches_desc">نام آهنگ، هنرمند یا آلبوم دیگری را امتحان کنید.</string>
     <!-- Music Recognizer Widget strings -->
-    <string name="widget_recognizer_name">تشخیص‌دهنده موسیقی</string>
+    <string name="widget_recognizer_name">KD تشخیص‌دهنده موسیقی</string>
     <string name="widget_recognizer_description">آهنگ‌های در حال پخش اطراف خود را مستقیماً از صفحه اصلی شناسایی کنید</string>
     <string name="widget_recognizer_tap_to_search">برای شناسایی آهنگ ضربه بزنید</string>
     <string name="widget_recognizer_listening">در حال گوش دادن…</string>
@@ -984,7 +984,7 @@
     <string name="widget_recognizer_channel_name">تشخیص موسیقی</string>
     <string name="widget_recognizer_channel_desc">نمایش یک اعلان هنگام شناسایی آهنگ از طریق ویجت</string>
     <string name="widget_recognizer_notification_text">در حال ضبط صدا برای شناسایی آهنگ…</string>
-    <string name="widget_playlists">لیست‌های پخش</string>
+    <string name="widget_playlists">KD لیست‌های پخش</string>
     <string name="widget_playlists_description">میانبرهای لیست پخش به همراه کنترل‌های مینی‌پلیر</string>
 
     <string name="choose_something_below">یک گزینه را در زیر انتخاب کنید</string>

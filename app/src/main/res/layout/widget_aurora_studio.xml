@@ -43,7 +43,8 @@
                 android:id="@+id/widget_song_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="marquee"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:singleLine="true"
                 android:text="@string/app_name"
                 android:textColor="#FFFFFF"
@@ -57,6 +58,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:ellipsize="end"
+                android:maxLines="1"
                 android:singleLine="true"
                 android:text=""
                 android:textColor="#B2BDD4"
@@ -89,7 +91,7 @@
                     android:singleLine="true"
                     android:text="@string/widget_this_phone"
                     android:textColor="#C4CEE5"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
             </LinearLayout>
 
             <!-- Progress Track -->
@@ -125,7 +127,7 @@
                     android:layout_alignParentStart="true"
                     android:text="0:00"
                     android:textColor="#7AFFFFFF"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
 
                 <TextView
                     android:id="@+id/widget_time_duration"
@@ -134,7 +136,7 @@
                     android:layout_alignParentEnd="true"
                     android:text="0:00"
                     android:textColor="#7AFFFFFF"
-                    android:textSize="10.5sp" />
+                    android:textSize="10sp" />
             </RelativeLayout>
 
         </LinearLayout>
@@ -156,8 +158,8 @@
 
                 <FrameLayout
                     android:id="@+id/widget_like_button"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="@drawable/widget_circle_button_bg">
 
                     <ImageView
@@ -172,8 +174,8 @@
 
                 <FrameLayout
                     android:id="@+id/widget_queue_button"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/widget_circle_button_bg">
 
@@ -243,7 +245,7 @@
                 <LinearLayout
                     android:id="@+id/widget_cast_button"
                     android:layout_width="wrap_content"
-                    android:layout_height="24dp"
+                    android:layout_height="36dp"
                     android:background="@drawable/widget_pill_aurora_blue_bg"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
@@ -263,14 +265,14 @@
                         android:singleLine="true"
                         android:text="This Phone ›"
                         android:textColor="#C4CEE5"
-                        android:textSize="10.5sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
 
                 <!-- Lyrics Pill -->
                 <LinearLayout
                     android:id="@+id/widget_lyrics_button"
                     android:layout_width="wrap_content"
-                    android:layout_height="24dp"
+                    android:layout_height="36dp"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/widget_pill_aurora_blue_bg"
                     android:gravity="center_vertical"
@@ -291,7 +293,7 @@
                         android:singleLine="true"
                         android:text="Lyrics ›"
                         android:textColor="#C4CEE5"
-                        android:textSize="10.5sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
 
             </LinearLayout>

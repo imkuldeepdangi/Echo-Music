@@ -335,13 +335,13 @@ constructor(
         adaptiveWidgetIds.forEach { widgetId ->
           val options = appWidgetManager.getAppWidgetOptions(widgetId)
           val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 100)
-          val singleLayout = { if (minHeight >= 130) buildExpanded(widgetId) else buildCompact() }
+          val singleLayout = { if (minHeight >= 160) buildExpanded(widgetId) else buildCompact() }
           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val sizedViews =
               RemoteViews(
                 mapOf(
                   SizeF(200f, 80f) to buildCompact(),
-                  SizeF(200f, 150f) to buildExpanded(widgetId),
+                  SizeF(200f, 160f) to buildExpanded(widgetId),
                 ),
               )
             if (runCatching { appWidgetManager.updateAppWidget(widgetId, sizedViews) }.isFailure) {

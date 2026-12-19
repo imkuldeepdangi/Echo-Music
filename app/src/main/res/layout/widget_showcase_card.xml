@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_card_dark_bg"
-    android:padding="16dp">
+    android:padding="12dp">
 
     <!-- Top Header: Logo + Cast -->
     <LinearLayout
@@ -43,8 +43,8 @@
         <!-- Cast / Output Button -->
         <FrameLayout
             android:id="@+id/widget_cast_button"
-            android:layout_width="32dp"
-            android:layout_height="32dp">
+            android:layout_width="36dp"
+            android:layout_height="36dp">
 
             <ImageView
                 android:layout_width="20dp"
@@ -141,7 +141,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="0:00"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textColor="@color/widget_text_subtitle" />
 
             <TextView
@@ -149,7 +149,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0:00"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textColor="@color/widget_text_subtitle" />
         </LinearLayout>
     </LinearLayout>

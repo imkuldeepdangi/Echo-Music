@@ -413,10 +413,10 @@
     <string name="other_services">Ostale usluge</string>
     <string name="status_online">Na mreži</string>
     <string name="status_offline">Van mreže</string>
-    <string name="listen_on_echo_music">Slušajte na Echo Music</string>
+    <string name="listen_on_echo_music">Slušajte na KD Music</string>
     <string name="qs_tile_music_recognizer">Prepoznaj muziku</string>
-    <string name="echo_brain_beta">Echo Brain (Beta)</string>
-    <string name="echo_brain_enable">Omogući Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (Beta)</string>
+    <string name="echo_brain_enable">Omogući KD Brain</string>
     <string name="echo_brain_enable_desc">Automatski ubrizgajte preporuke umjetne inteligencije na osnovu vaših navika slušanja</string>
     <string name="echo_brain_profile_statistics">Statistika profila</string>
     <string name="echo_brain_learning_level">Nivo učenja</string>

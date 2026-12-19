@@ -414,14 +414,14 @@
     <string name="wrapped_total_artists_subtitle">benzersiz sanatçılar</string>
     <string name="wrapped_total_songs_title">Şunları dinlediniz</string>
     <string name="wrapped_total_songs_subtitle">benzersiz şarkılar</string>
-    <string name="wrapped_intro_title">echomusic</string>
+    <string name="wrapped_intro_title">KD Music</string>
     <string name="wrapped_intro_subtitle">Dinlediklerinize göz atmanın zamanı geldi</string>
     <string name="wrapped_intro_button">hadi başlayalım!</string>
-    <string name="wrapped_end_thanks">echomusic ile dinlediğiniz için teşekkürler!</string>
+    <string name="wrapped_end_thanks">KD Music ile dinlediğiniz için teşekkürler!</string>
     <string name="wrapped_end_create_playlist">Özet Çalma Listeni Oluştur</string>
     <string name="wrapped_end_creating_playlist">Oluşturuluyor...</string>
     <string name="wrapped_end_playlist_saved">Çalma Listesi Kaydedildi</string>
-    <string name="wrapped_logo_content_description">echomusic Logosu</string>
+    <string name="wrapped_logo_content_description">KD Music Logosu</string>
     <string name="wrapped_year">2025</string>
     <string name="wrapped_ready_title">ÖZETİNİZ HAZIR!</string>
     <string name="wrapped_ready_subtitle">Bu yıl neleri sevdiğini görme zamanı.</string>
@@ -478,18 +478,18 @@
     <!-- Widget strings -->
     <string name="album_art">Albüm kapağı</string>
     <string name="no_song_playing">Oynatılan şarkı yok</string>
-    <string name="tap_to_open">echomusic\'i açmak için bas</string>
+    <string name="tap_to_open">KD Music\'i açmak için bas</string>
     <string name="previous">Bir önceki</string>
     <string name="play_pause">Devam Et/Duraklat</string>
     <string name="next">Bir sonraki</string>
     <string name="like">Beğen</string>
     <string name="not_playing">Herhangi bir şarkı oynatılmıyor</string>
-    <string name="tap_to_play">echomusic\'i açmak için tıkla</string>
+    <string name="tap_to_play">KD Music\'i açmak için tıkla</string>
     <string name="widget_description">Oynatıcı widgetı için arkaplan kontrolcüsü</string>
     <string name="queue_widget_description">Sıra önizlemeli oynatıcı</string>
     <string name="turntable_widget_description">Şarkıyı oynatmak ve değiştirmek yapılmış için dairesel müzik widget\'ı</string>
-    <string name="widget_music_player">Müzik oynatıcı</string>
-    <string name="widget_turntable">Dönen plak</string>
+    <string name="widget_music_player">KD Müzik oynatıcı</string>
+    <string name="widget_turntable">KD Dönen plak</string>
 
     <!-- Player Client Settings -->
     <string name="player_client">Oynatıcı istemcisi</string>

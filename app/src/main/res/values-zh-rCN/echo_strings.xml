@@ -295,14 +295,14 @@
     <string name="wrapped_total_artists_subtitle">独特的音乐人</string>
     <string name="wrapped_total_songs_title">您听了</string>
     <string name="wrapped_total_songs_subtitle">独特的歌曲</string>
-    <string name="wrapped_intro_title">echomusic</string>
+    <string name="wrapped_intro_title">KD Music</string>
     <string name="wrapped_intro_subtitle">是时候看看您最近听了什么了</string>
     <string name="wrapped_intro_button">让我们开始吧!</string>
-    <string name="wrapped_end_thanks">感谢您使用 echomusic 听歌!</string>
+    <string name="wrapped_end_thanks">感谢您使用 KD Music 听歌!</string>
     <string name="wrapped_end_create_playlist">创建您的年度总结播放列表</string>
     <string name="wrapped_end_creating_playlist">正在创建…</string>
     <string name="wrapped_end_playlist_saved">播放列表已保存</string>
-    <string name="wrapped_logo_content_description">echomusic 徽标</string>
+    <string name="wrapped_logo_content_description">KD Music 徽标</string>
     <string name="wrapped_year">2025</string>
     <string name="wrapped_ready_title">您的年度总结已准备好！</string>
     <string name="wrapped_ready_subtitle">是时候看看您今年最喜欢什么了.</string>
@@ -346,7 +346,7 @@
     <string name="system_equalizer">系统均衡器</string>
     <string name="album_art">专辑封面</string>
     <string name="no_song_playing">没有音乐正在播放</string>
-    <string name="tap_to_open">点击打开 echomusic</string>
+    <string name="tap_to_open">点击打开 KD Music</string>
     <string name="previous">上一曲</string>
     <string name="play_pause">播放/暂停</string>
     <string name="next">下一曲</string>
@@ -502,8 +502,8 @@
     <string name="listen_together_no_blocked_users">无已屏蔽的用户</string>
     <string name="unblock">取消屏蔽</string>
     <string name="not_playing">未在播放歌曲</string>
-    <string name="tap_to_play">点击打开 echomusic</string>
-    <string name="widget_music_player">播放器</string>
+    <string name="tap_to_play">点击打开 KD Music</string>
+    <string name="widget_music_player">KD 播放器</string>
     <string name="listen_together_sync_volume">与房主音量保持一致</string>
     <string name="listen_together_sync_volume_desc">访客音量随房主同步</string>
     <string name="transfer_host">更换房主</string>
@@ -511,7 +511,7 @@
     <string name="transfer_ownership_desc">将此人设为房主</string>
     <string name="user_blocked_by_host">你已被房主拉黑</string>
     <string name="transfer_ownership">移交所有权</string>
-    <string name="widget_turntable">虚拟打碟台</string>
+    <string name="widget_turntable">KD 虚拟打碟台</string>
     <string name="reconnect">重新连接</string>
     <string name="enter_room_code">输入邀请码</string>
     <string name="listen_together_settings_desc">配置服务器、用户名等</string>

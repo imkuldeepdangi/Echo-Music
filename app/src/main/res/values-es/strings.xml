@@ -518,7 +518,7 @@
     <string name="recognition_notification_processing">Identificando…</string>
     <string name="recognition_notification_no_match">No se encontraron coincidencias</string>
     <string name="recognition_notification_failed">Error en el reconocimiento</string>
-    <string name="listen_on_echo_music">Escuchar en Echo Music</string>
+    <string name="listen_on_echo_music">Escuchar en KD Music</string>
     <string name="qs_tile_music_recognizer">Reconocer música</string>
     <string name="listenbrainz_scrobbling">Scrobbling en ListenBrainz</string>
     <string name="listenbrainz_scrobbling_description">Envía automáticamente las pistas que escuchas a ListenBrainz</string>
@@ -873,20 +873,20 @@
     <string name="listen_together_logs_desc">Consulta los registros de conexión de Escuchar juntos</string>
     <string name="listen_together_choose_server_desc">Elige el servidor para las sesiones de Escuchar juntos</string>
 
-    <!-- Echo Brain -->
+    <!-- KD Brain -->
     <string name="echo_brain_analyzed_artists">Artistas analizados</string>
     <plurals name="echo_brain_artists_mapped">
         <item quantity="one">%1$d artista mapeado</item>
         <item quantity="other">%1$d artistas mapeados</item>
     </plurals>
-    <string name="echo_brain_beta">Echo Brain (Beta)</string>
+    <string name="echo_brain_beta">KD Brain (Beta)</string>
     <string name="echo_brain_data_management">Gestión de datos</string>
     <string name="echo_brain_discovered_genres">Géneros descubiertos</string>
     <plurals name="echo_brain_distinct_genres_identified">
         <item quantity="one">%1$d género distinto identificado</item>
         <item quantity="other">%1$d géneros distintos identificados</item>
     </plurals>
-    <string name="echo_brain_enable">Activar Echo Brain</string>
+    <string name="echo_brain_enable">Activar KD Brain</string>
     <string name="echo_brain_enable_desc">Añade automáticamente recomendaciones de IA basadas en tus hábitos de escucha</string>
     <string name="echo_brain_export_failed">Error al exportar</string>
     <string name="echo_brain_export_profile">Exportar perfil</string>

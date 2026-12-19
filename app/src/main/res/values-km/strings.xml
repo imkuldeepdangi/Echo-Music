@@ -383,10 +383,10 @@
     <string name="recognition_notification_processing">កំពុងសម្គាល់…</string>
     <string name="recognition_notification_no_match">រកមិនឃើញបទដែលត្រូវគ្នា</string>
     <string name="recognition_notification_failed">ការសម្គាល់បានបរាជ័យ</string>
-    <string name="listen_on_echo_music">ស្តាប់លើ Echo Music</string>
+    <string name="listen_on_echo_music">ស្តាប់លើ KD Music</string>
     <string name="qs_tile_music_recognizer">សម្គាល់តន្ត្រី</string>
-    <string name="echo_brain_beta">Echo Brain (សាកល្បង)</string>
-    <string name="echo_brain_enable">បើក Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (សាកល្បង)</string>
+    <string name="echo_brain_enable">បើក KD Brain</string>
     <string name="echo_brain_enable_desc">បញ្ចូលការណែនាំពី AI ដោយស្វ័យប្រវត្តិ ផ្អែកលើទម្លាប់ស្តាប់របស់អ្នក</string>
     <string name="echo_brain_profile_statistics">ស្ថិតិប្រវត្តិរូប</string>
     <string name="echo_brain_learning_level">កម្រិតសិក្សា</string>

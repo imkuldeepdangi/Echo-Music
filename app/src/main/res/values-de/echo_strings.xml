@@ -294,10 +294,10 @@
     <string name="wrapped_total_artists_title">Du hast dir angehört</string>
     <string name="wrapped_total_songs_title">Du hast dir angehört</string>
     <string name="wrapped_total_songs_subtitle">einzigartige Lieder</string>
-    <string name="wrapped_intro_title">echomusic</string>
+    <string name="wrapped_intro_title">KD Music</string>
     <string name="wrapped_intro_subtitle">Es ist an der Zeit, herauszufinden, was du dir angehört hast.</string>
     <string name="wrapped_intro_button">Auf geht\'s!</string>
-    <string name="wrapped_end_thanks">Danke für dein Musikerlebnis mit echomusic!</string>
+    <string name="wrapped_end_thanks">Danke für dein Musikerlebnis mit KD Music!</string>
     <string name="wrapped_end_create_playlist">Erstelle deine Wrapped-Playlist</string>
     <string name="wrapped_end_creating_playlist">Erstellen...</string>
     <string name="wrapped_end_playlist_saved">Playlist gespeichert</string>
@@ -322,7 +322,7 @@
     <string name="failed_to_parse_proxy">Die Proxy-URL konnte nicht analysiert werden.</string>
     <string name="wrapped_artist_image_content_description">Künstlerbild</string>
     <string name="wrapped_top_song_album_art_content_description">Albumcover</string>
-    <string name="wrapped_logo_content_description">echomusic Logo</string>
+    <string name="wrapped_logo_content_description">KD Music Logo</string>
     <string name="wrapped_year">2025</string>
     <string name="top_result">Top Ergebnis</string>
     <string name="wrapped_top_artist_image_content_description">Bild des Top-Künstlers</string>
@@ -346,7 +346,7 @@
     </plurals>
     <string name="system_equalizer">System-Equalizer</string>
     <string name="no_song_playing">Es wird kein Song abgespielt</string>
-    <string name="tap_to_open">Tippen, um echomusic zu öffnen</string>
+    <string name="tap_to_open">Tippen, um KD Music zu öffnen</string>
     <string name="previous">Vorherige</string>
     <string name="play_pause">Wiedergabe/Pause</string>
     <string name="next">Weiter</string>
@@ -512,9 +512,9 @@
     <string name="cd_pure_black_mode">Reines Schwarz Modus</string>
     <string name="cd_palette_item">%1$s Palette</string>
     <string name="not_playing">Es wird kein Lied abgespielt</string>
-    <string name="tap_to_play">Tippen Sie hier, um echomusic zu öffnen</string>
-    <string name="widget_music_player">Music Player</string>
-    <string name="widget_turntable">Drehscheibe</string>
+    <string name="tap_to_play">Tippen Sie hier, um KD Music zu öffnen</string>
+    <string name="widget_music_player">KD Music Player</string>
+    <string name="widget_turntable">KD Drehscheibe</string>
     <string name="together">Gemeinsam</string>
     <string name="reconnect">Wiederverbinden</string>
     <string name="enter_room_code">Gebe den Raum-Code ein.</string>

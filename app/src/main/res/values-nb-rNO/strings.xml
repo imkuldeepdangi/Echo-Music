@@ -402,10 +402,10 @@
     <string name="recognition_notification_processing">Identifiserer…</string>
     <string name="recognition_notification_no_match">Fant ingen treff</string>
     <string name="recognition_notification_failed">Gjenkjenningen mislyktes</string>
-    <string name="listen_on_echo_music">Lytt på Echo Music</string>
+    <string name="listen_on_echo_music">Lytt på KD Music</string>
     <string name="qs_tile_music_recognizer">Gjenkjenn musikk</string>
-    <string name="echo_brain_beta">Echo Brain (beta)</string>
-    <string name="echo_brain_enable">Aktiver Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (beta)</string>
+    <string name="echo_brain_enable">Aktiver KD Brain</string>
     <string name="echo_brain_enable_desc">Legg automatisk til KI-anbefalinger basert på lyttevanene dine</string>
     <string name="echo_brain_profile_statistics">Profilstatistikk</string>
     <string name="echo_brain_learning_level">Læringsnivå</string>

@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_card_dark_bg"
-    android:padding="16dp">
+    android:padding="12dp">
 
     <!-- Top Section: Album Art + Info & Device Badge -->
     <LinearLayout
@@ -51,7 +51,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/not_playing"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"
                         android:textColor="#FFFFFFFF"
                         android:maxLines="1"
@@ -148,7 +148,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="0:00"
-                    android:textSize="11sp"
+                    android:textSize="10sp"
                     android:textColor="#8E95A5" />
 
                 <TextView
@@ -156,7 +156,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="0:00"
-                    android:textSize="11sp"
+                    android:textSize="10sp"
                     android:textColor="#8E95A5" />
             </LinearLayout>
 

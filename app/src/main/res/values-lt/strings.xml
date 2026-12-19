@@ -413,10 +413,10 @@
     <string name="recognition_notification_processing">Atpažįstama…</string>
     <string name="recognition_notification_no_match">Atitikmenų nerasta</string>
     <string name="recognition_notification_failed">Atpažinti nepavyko</string>
-    <string name="listen_on_echo_music">Klausytis per „Echo Music“</string>
+    <string name="listen_on_echo_music">Klausytis per „KD Music“</string>
     <string name="qs_tile_music_recognizer">Atpažinti muziką</string>
-    <string name="echo_brain_beta">„Echo Brain“ (beta versija)</string>
-    <string name="echo_brain_enable">Įjungti „Echo Brain“</string>
+    <string name="echo_brain_beta">„KD Brain“ (beta versija)</string>
+    <string name="echo_brain_enable">Įjungti „KD Brain“</string>
     <string name="echo_brain_enable_desc">Automatiškai įtraukti DI rekomendacijas pagal jūsų klausymosi įpročius</string>
     <string name="echo_brain_profile_statistics">Profilio statistika</string>
     <string name="echo_brain_learning_level">Mokymosi lygis</string>

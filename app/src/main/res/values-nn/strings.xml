@@ -393,10 +393,10 @@
     <string name="recognition_notification_processing">Identifiserer…</string>
     <string name="recognition_notification_no_match">Fann ingen treff</string>
     <string name="recognition_notification_failed">Attkjenninga mislukkast</string>
-    <string name="listen_on_echo_music">Lytt på Echo Music</string>
+    <string name="listen_on_echo_music">Lytt på KD Music</string>
     <string name="qs_tile_music_recognizer">Kjenn att musikk</string>
-    <string name="echo_brain_beta">Echo Brain (beta)</string>
-    <string name="echo_brain_enable">Slå på Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (beta)</string>
+    <string name="echo_brain_enable">Slå på KD Brain</string>
     <string name="echo_brain_enable_desc">Legg automatisk til KI-tilrådingar baserte på lyttevanane dine</string>
     <string name="echo_brain_profile_statistics">Profilstatistikk</string>
     <string name="echo_brain_learning_level">Læringsnivå</string>

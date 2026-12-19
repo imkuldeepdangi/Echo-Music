@@ -5,14 +5,14 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_card_dark_bg"
-    android:padding="10dp"
+    android:padding="8dp"
     android:gravity="center">
 
     <!-- Centered Album Art -->
     <ImageView
         android:id="@+id/widget_album_art"
-        android:layout_width="54dp"
-        android:layout_height="54dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:scaleType="centerCrop"
         android:src="@mipmap/ic_launcher"
         android:contentDescription="@string/album_art" />
@@ -61,8 +61,8 @@
         <!-- Previous -->
         <FrameLayout
             android:id="@+id/widget_prev_button"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="@drawable/widget_circle_button_bg">
 
             <ImageView
@@ -76,8 +76,8 @@
         <!-- Play / Pause Button -->
         <FrameLayout
             android:id="@+id/widget_play_pause_container"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:layout_marginStart="6dp"
             android:layout_marginEnd="6dp">
 
@@ -99,8 +99,8 @@
         <!-- Next -->
         <FrameLayout
             android:id="@+id/widget_next_button"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="@drawable/widget_circle_button_bg">
 
             <ImageView

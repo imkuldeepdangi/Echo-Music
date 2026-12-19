@@ -19,8 +19,8 @@
         <!-- Album Art -->
         <ImageView
             android:id="@+id/widget_album_art"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:scaleType="centerCrop"
             android:src="@mipmap/ic_launcher"
             android:contentDescription="@string/album_art" />
@@ -63,7 +63,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/tap_to_play"
-                        android:textSize="11.5sp"
+                        android:textSize="12sp"
                         android:textColor="@color/widget_text_subtitle"
                         android:maxLines="1"
                         android:ellipsize="end"
@@ -73,8 +73,8 @@
                 <!-- Cast / Output Button -->
                 <FrameLayout
                     android:id="@+id/widget_cast_button"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_marginStart="6dp">
 
                     <ImageView
@@ -146,8 +146,8 @@
         <!-- Heart / Like -->
         <FrameLayout
             android:id="@+id/widget_like_button"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/widget_circle_button_bg">
 
             <ImageView
@@ -167,8 +167,8 @@
         <!-- Previous -->
         <FrameLayout
             android:id="@+id/widget_prev_button"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/widget_circle_button_bg">
 
             <ImageView
@@ -213,8 +213,8 @@
         <!-- Next -->
         <FrameLayout
             android:id="@+id/widget_next_button"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/widget_circle_button_bg">
 
             <ImageView
@@ -233,8 +233,8 @@
         <!-- Queue / Library -->
         <FrameLayout
             android:id="@+id/widget_queue_button"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/widget_circle_button_bg">
 
             <ImageView

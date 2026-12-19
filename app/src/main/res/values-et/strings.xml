@@ -402,10 +402,10 @@
     <string name="recognition_notification_processing">Tuvastamine…</string>
     <string name="recognition_notification_no_match">Vastet ei leitud</string>
     <string name="recognition_notification_failed">Tuvastamine ebaõnnestus</string>
-    <string name="listen_on_echo_music">Kuula Echo Musicus</string>
+    <string name="listen_on_echo_music">Kuula KD Musicus</string>
     <string name="qs_tile_music_recognizer">Tuvasta muusika</string>
-    <string name="echo_brain_beta">Echo Brain (beeta)</string>
-    <string name="echo_brain_enable">Luba Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (beeta)</string>
+    <string name="echo_brain_enable">Luba KD Brain</string>
     <string name="echo_brain_enable_desc">Lisa automaatselt tehisintellekti soovitusi, lähtudes sinu kuulamisharjumustest</string>
     <string name="echo_brain_profile_statistics">Profiili statistika</string>
     <string name="echo_brain_learning_level">Õppetase</string>

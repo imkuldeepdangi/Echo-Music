@@ -412,10 +412,10 @@
     <string name="recognition_notification_processing">S\'està identificant…</string>
     <string name="recognition_notification_no_match">No s\'ha trobat cap coincidència</string>
     <string name="recognition_notification_failed">Ha fallat el reconeixement</string>
-    <string name="listen_on_echo_music">Escolta-ho a Echo Music</string>
+    <string name="listen_on_echo_music">Escolta-ho a KD Music</string>
     <string name="qs_tile_music_recognizer">Reconeix música</string>
-    <string name="echo_brain_beta">Echo Brain (beta)</string>
-    <string name="echo_brain_enable">Activa Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (beta)</string>
+    <string name="echo_brain_enable">Activa KD Brain</string>
     <string name="echo_brain_enable_desc">Insereix automàticament recomanacions d\'IA basades en els vostres hàbits d\'escolta</string>
     <string name="echo_brain_profile_statistics">Estadístiques del perfil</string>
     <string name="echo_brain_learning_level">Nivell d\'aprenentatge</string>

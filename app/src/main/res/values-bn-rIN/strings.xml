@@ -446,7 +446,7 @@
     <string name="recognition_notification_processing">শনাক্ত করা হচ্ছে…</string>
     <string name="recognition_notification_no_match">কোনো মিল পাওয়া যায়নি</string>
     <string name="recognition_notification_failed">শনাক্তকরণ ব্যর্থ হয়েছে</string>
-    <string name="listen_on_echo_music">Echo Music-এ শুনুন</string>
+    <string name="listen_on_echo_music">KD Music-এ শুনুন</string>
     <string name="qs_tile_music_recognizer">সংগীত শনাক্ত করুন</string>
     <string name="listenbrainz_scrobbling">ListenBrainz স্ক্রবলিং</string>
     <string name="listenbrainz_scrobbling_description">আপনার শোনা ট্র্যাকগুলো স্বয়ংক্রিয়ভাবে ListenBrainz-এ জমা দিন</string>
@@ -800,14 +800,14 @@
         <item quantity="one">%1$d জন শিল্পী ম্যাপ করা হয়েছে</item>
         <item quantity="other">%1$d জন শিল্পী ম্যাপ করা হয়েছে</item>
     </plurals>
-    <string name="echo_brain_beta">Echo Brain (বেটা)</string>
+    <string name="echo_brain_beta">KD Brain (বেটা)</string>
     <string name="echo_brain_data_management">ডেটা ব্যবস্থাপনা</string>
     <string name="echo_brain_discovered_genres">আবিষ্কৃত ঘরানা</string>
     <plurals name="echo_brain_distinct_genres_identified">
         <item quantity="one">%1$dটি স্বতন্ত্র ঘরানা শনাক্ত করা হয়েছে</item>
         <item quantity="other">%1$dটি স্বতন্ত্র ঘরানা শনাক্ত করা হয়েছে</item>
     </plurals>
-    <string name="echo_brain_enable">Echo Brain চালু করুন</string>
+    <string name="echo_brain_enable">KD Brain চালু করুন</string>
     <string name="echo_brain_enable_desc">আপনার শোনার অভ্যাসের ওপর ভিত্তি করে স্বয়ংক্রিয়ভাবে AI রেকমেন্ডেশন যোগ করুন</string>
     <string name="echo_brain_export_failed">এক্সপোর্ট ব্যর্থ হয়েছে</string>
     <string name="echo_brain_export_profile">প্রোফাইল এক্সপোর্ট করুন</string>

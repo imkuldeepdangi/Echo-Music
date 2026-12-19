@@ -8,16 +8,16 @@
     android:background="@drawable/widget_background"
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
     android:gravity="center_vertical"
     android:theme="@style/Theme.Widget.echomusic">
 
     <!-- Album Art - Squircle -->
     <ImageView
         android:id="@+id/widget_wide_album_art"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:scaleType="centerCrop"
         android:src="@mipmap/ic_launcher"
         android:contentDescription="@string/album_art" />

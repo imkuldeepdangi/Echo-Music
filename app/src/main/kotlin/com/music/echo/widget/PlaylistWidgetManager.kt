@@ -13,6 +13,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -303,7 +304,6 @@ constructor(
     val displayCount = balancedDisplayCount(quickPicks.size, maxItems)
     val visiblePicks = quickPicks.take(displayCount)
     val visibleSlots = (0 until displayCount).toSet()
-    val reservedEmptySlots = reservedEmptySlotsFor(displayCount)
 
     views.setViewVisibility(
       R.id.widget_playlist_quick_picks_section,
@@ -315,12 +315,7 @@ constructor(
     )
 
     cardSlots.forEachIndexed { index, slot ->
-      val visibility =
-        when {
-          index in visibleSlots -> View.VISIBLE
-          index in reservedEmptySlots -> View.INVISIBLE
-          else -> View.GONE
-        }
+      val visibility = if (index in visibleSlots) View.VISIBLE else View.GONE
       views.setViewVisibility(slot.containerId, visibility)
     }
 
@@ -333,8 +328,13 @@ constructor(
         item.thumbnailUrl?.let { loadBitmap(it, 180) }?.let { getRoundedCornerBitmap(it, 30f) }
           ?: getFallbackArtwork(item, 30f),
       )
-      views.setOnClickPendingIntent(slot.containerId, getOpenTargetIntent(item))
-      views.setOnClickPendingIntent(slot.playContainerId, getPlayTargetIntent(item))
+      val openTargetIntent = getOpenTargetIntent(item)
+      val playTargetIntent = getPlayTargetIntent(item)
+      views.setOnClickPendingIntent(slot.containerId, openTargetIntent)
+      views.setOnClickPendingIntent(slot.artworkId, openTargetIntent)
+      views.setOnClickPendingIntent(slot.titleId, openTargetIntent)
+      views.setOnClickPendingIntent(slot.playContainerId, playTargetIntent)
+      views.setOnClickPendingIntent(slot.playIconId, playTargetIntent)
     }
   }
 
@@ -344,9 +344,8 @@ constructor(
     val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
 
     return when {
-      minWidth < 210 -> 0
-      minHeight < 330 -> 4
-      minWidth >= 360 -> 8
+      minWidth < 180 || minHeight < 140 -> 0
+      minHeight >= 230 && minWidth >= 320 -> 8
       else -> 4
     }
   }
@@ -362,14 +361,6 @@ constructor(
       else -> capped
     }
   }
-
-  private fun reservedEmptySlotsFor(displayCount: Int): Set<Int> =
-    when (displayCount) {
-      1 -> setOf(1, 2, 3)
-      2 -> setOf(2, 3)
-      3 -> setOf(3)
-      else -> emptySet()
-    }
 
   private suspend fun buildQuickPicks(): List<QuickPick> =
     withContext(Dispatchers.IO) {
@@ -618,7 +609,13 @@ constructor(
   }
 
   private fun getOpenAppIntent(): PendingIntent {
-    val intent = Intent(context, MainActivity::class.java)
+    val intent =
+      Intent(context, MainActivity::class.java).apply {
+        flags =
+          Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP
+      }
     return PendingIntent.getActivity(
       context,
       500,
@@ -631,6 +628,11 @@ constructor(
     val intent =
       Intent(context, MainActivity::class.java).apply {
         action = "echo.music.iad1tya.action.OPEN_WIDGET_TARGET"
+        data = Uri.parse("kd-music://widget-target/${item.targetType}/${Uri.encode(item.targetId)}")
+        flags =
+          Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP
         putExtra("extra_widget_target_type", item.targetType)
         putExtra("extra_widget_target_id", item.targetId)
       }
@@ -646,6 +648,7 @@ constructor(
     val intent =
       Intent(context, PlaylistWidgetReceiver::class.java).apply {
         action = PlaylistWidgetReceiver.ACTION_PLAY_TARGET
+        data = Uri.parse("kd-music://widget-play/${item.targetType}/${Uri.encode(item.targetId)}")
         putExtra(PlaylistWidgetReceiver.EXTRA_TARGET_TYPE, item.targetType)
         putExtra(PlaylistWidgetReceiver.EXTRA_TARGET_ID, item.targetId)
         putExtra(PlaylistWidgetReceiver.EXTRA_TARGET_TITLE, item.title)

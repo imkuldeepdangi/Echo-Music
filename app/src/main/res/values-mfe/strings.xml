@@ -392,10 +392,10 @@
     <string name="recognition_notification_processing">Pe idantifie…</string>
     <string name="recognition_notification_no_match">Okenn korespondans pa finn trouve</string>
     <string name="recognition_notification_failed">Rekonesans finn fel</string>
-    <string name="listen_on_echo_music">Ekoute lor Echo Music</string>
+    <string name="listen_on_echo_music">Ekoute lor KD Music</string>
     <string name="qs_tile_music_recognizer">Rekonet mizik</string>
-    <string name="echo_brain_beta">Echo Brain (Beta)</string>
-    <string name="echo_brain_enable">Aktiv Echo Brain</string>
+    <string name="echo_brain_beta">KD Brain (Beta)</string>
+    <string name="echo_brain_enable">Aktiv KD Brain</string>
     <string name="echo_brain_enable_desc">Azout rekomandasion IA otomatikman dapre ou bann labitid lekout</string>
     <string name="echo_brain_profile_statistics">Statistik profil</string>
     <string name="echo_brain_learning_level">Nivo aprantisaz</string>
