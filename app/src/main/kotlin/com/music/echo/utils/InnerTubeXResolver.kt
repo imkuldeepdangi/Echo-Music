@@ -75,13 +75,18 @@ object InnerTubeXResolver {
   private var poTokens: PoTokenGenerator? = null
   private var playerDir: File? = null
   private var warmup: Job? = null
+  private var warmFallback: Job? = null
+  @Volatile private var warmed = false
 
   fun init(context: Context) {
     val app = context.applicationContext
     prefs = app.getSharedPreferences("innertubex_player_config", Context.MODE_PRIVATE)
     poTokens = PoTokenGenerator()
     playerDir = File(app.filesDir, "innertubex_players").apply { mkdirs() }
-    scope.launch { warm(WARM_DELAY_MS) }
+    // Fallback only: Home normally triggers prewarm the moment it loads
+    // (onHomeLoaded), so first play is not left cold by a fixed delay. If Home
+    // never loads (deep link/widget start), warm after the fallback delay.
+    warmFallback = scope.launch { delay(WARM_FALLBACK_MS); startWarm() }
   }
 
   /**
@@ -90,10 +95,16 @@ object InnerTubeXResolver {
    * PoToken. Measured cold, those put an age-restricted track 15-20s from first audio when paid on
    * the play path.
    */
-  private fun warm(delayMs: Long) {
-    warmup?.cancel()
+  /** Home finished loading: start prewarm now instead of waiting out a fixed delay. */
+  fun onHomeLoaded() {
+    warmFallback?.cancel()
+    startWarm()
+  }
+
+  @Synchronized
+  private fun startWarm() {
+    if (warmed || warmup?.isActive == true) return
     warmup = scope.launch {
-      delay(delayMs)
       val start = SystemClock.elapsedRealtime()
       runCatching {
         innerTube.cookie = com.music.innertube.YouTube.cookie
@@ -104,6 +115,7 @@ object InnerTubeXResolver {
         .onFailure { if (it is CancellationException) throw it }
         .onFailure { Timber.tag(TAG).w("InnerTubeX warm-up failed: ${it.message}") }
         .onSuccess {
+          warmed = true
           Timber.tag(TAG).d(TAG, "InnerTubeX warmed in ${SystemClock.elapsedRealtime() - start}ms")
         }
     }
@@ -300,6 +312,10 @@ object InnerTubeXResolver {
     skipClients: Set<String> = emptySet(),
     requireM4a: Boolean = false,
   ): Extracted? {
+    // Share the in-flight prewarm instead of competing with it cold.
+    warmFallback?.cancel()
+    startWarm()
+    warmup?.join()
     innerTube.cookie = com.music.innertube.YouTube.cookie
     innerTube.visitorData = com.music.innertube.YouTube.visitorData
     innerTube.locale = YouTubeLocale(gl = "US", hl = "en")
@@ -370,7 +386,10 @@ object InnerTubeXResolver {
     excluded.clear()
     minted.clear()
     // A new cookie or visitor means a new player config and PoToken binding.
-    if (prefs != null) warm(0)
+    warmed = false
+    warmup?.cancel()
+    warmup = null
+    if (prefs != null) startWarm()
   }
 
   private fun excludedFor(videoId: String): Set<String> {
@@ -386,10 +405,10 @@ object InnerTubeXResolver {
   private const val EXCLUDE_MS = 10 * 60 * 1000L
   private const val MAX_REMEMBERED = 64
   /**
-   * Off the cold-start path: 10s, so prewarm (player config + EJS solver + BotGuard WebView)
-   * does not compete with the critical Home fetch on a slow link. First play still warms on
-   * demand via extract().
+   * Fallback if Home never signals loaded: 10s, so prewarm (player config + EJS solver +
+   * BotGuard WebView) still does not compete with a cold start. Normally onHomeLoaded()
+   * starts it as soon as Home is on screen.
    */
-  private const val WARM_DELAY_MS = 10_000L
+  private const val WARM_FALLBACK_MS = 10_000L
   private const val KEPT_PLAYERS = 3
 }

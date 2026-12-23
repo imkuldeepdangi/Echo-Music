@@ -84,9 +84,9 @@ fun StorageSettings(
   val songCacheString = stringResource(R.string.song_cache).lowercase()
   val imageCacheString = stringResource(R.string.image_cache).lowercase()
   val (maxImageCacheSize, onMaxImageCacheSizeChange) =
-    rememberPreference(key = MaxImageCacheSizeKey, defaultValue = 256)
+    rememberPreference(key = MaxImageCacheSizeKey, defaultValue = 100)
   val (maxSongCacheSize, onMaxSongCacheSizeChange) =
-    rememberPreference(key = MaxSongCacheSizeKey, defaultValue = 512)
+    rememberPreference(key = MaxSongCacheSizeKey, defaultValue = 200)
 
   var clearDownloads by remember { mutableStateOf(false) }
   var clearCacheDialog by remember { mutableStateOf(false) }

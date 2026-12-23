@@ -494,7 +494,7 @@ constructor(
     }
   }
 
-  private suspend fun getQuickPicks() {
+  private suspend fun getQuickPicks(includeNetwork: Boolean = true) {
     val preferences = context.dataStore.data.first()
     val hideVideoSongs = preferences[HideVideoSongsKey] ?: false
     val hidden = database.hiddenFromQuickPicksSongIds().first().toSet()
@@ -514,7 +514,7 @@ constructor(
         val recentSong = database.events().first().firstOrNull()?.song
         val ytSimilarSongs = mutableListOf<Song>()
 
-        if (recentSong != null) {
+        if (includeNetwork && recentSong != null) {
           // Local phase runs before the critical Home fetch: cap this network detour so a
           // slow link cannot hold Home hostage; quick picks still fill from local songs.
           withTimeoutOrNull(SECONDARY_ITEM_TIMEOUT_MS) {
@@ -668,7 +668,9 @@ constructor(
     // Previous Home shelves first, before any network work, so the screen is never blank.
     loadHomeSnapshot()
 
-    getQuickPicks()
+    // Local songs only here: the network part runs as a secondary shelf after Home,
+    // so it can no longer delay the critical Home fetch on a slow link.
+    getQuickPicks(includeNetwork = false)
 
     forgottenFavorites.value =
       database.forgottenFavorites().first().filterVideoSongs(hideVideoSongs).shuffled().take(20)
@@ -836,7 +838,8 @@ constructor(
       val homeDeferred = async(Dispatchers.IO) {
         withTimeoutOrNull(CRITICAL_TIMEOUT_MS) { YouTube.home() }
       }
-      val exploreDeferred = async(Dispatchers.IO) {
+      // Detached from this coroutineScope so it cannot hold Home/secondary shelves.
+      val exploreDeferred = viewModelScope.async(Dispatchers.IO) {
         withTimeoutOrNull(CRITICAL_TIMEOUT_MS) { YouTube.explore() }
       }
 
@@ -872,13 +875,19 @@ constructor(
           }
       }
 
-      exploreDeferred
-        .await()
-        ?.onSuccess { page ->
-          explorePage.value =
-            page.copy(newReleaseAlbums = page.newReleaseAlbums.filterExplicit(hideExplicit))
-        }
-        ?.onFailure { reportException(it) }
+      // Home is on screen: clear loading and start playback prewarm now.
+      // Explore keeps loading in the background instead of holding the spinner.
+      isLoading.value = false
+      echo.music.iad1tya.utils.InnerTubeXResolver.onHomeLoaded()
+      viewModelScope.launch(Dispatchers.IO) {
+        exploreDeferred
+          .await()
+          ?.onSuccess { page ->
+            explorePage.value =
+              page.copy(newReleaseAlbums = page.newReleaseAlbums.filterExplicit(hideExplicit))
+          }
+          ?.onFailure { reportException(it) }
+      }
     }
 
     if (homeFailed && homePage.value?.sections.isNullOrEmpty()) {
@@ -907,6 +916,7 @@ constructor(
       viewModelScope.launch(Dispatchers.IO) {
         val shelfSemaphore = Semaphore(2)
         val shelves = mutableListOf<suspend () -> Unit>()
+        shelves += { getQuickPicks(includeNetwork = true) }
         if (YouTube.cookie != null) {
           shelves += { loadAccountPlaylists() }
         }
@@ -942,10 +952,15 @@ constructor(
     isLoading.value = true
     homeLoadError.value = null
     try {
-      loadLocalDataPhase()
-      loadNetworkDataPhase()
+      // Local shelves/snapshot and the critical Home fetch run together; neither
+      // waits for the other. isLoading clears inside loadNetworkDataPhase as
+      // soon as Home itself settles (Explore/secondary shelves continue after).
+      coroutineScope {
+        val local = async(Dispatchers.IO) { runCatching { loadLocalDataPhase() } }
+        loadNetworkDataPhase()
+        local.await()
+      }
     } finally {
-      // Clears after the critical Home/Explore fetch, not after secondary shelves.
       isLoading.value = false
     }
   }

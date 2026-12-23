@@ -131,7 +131,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
               it[MaxImageCacheSizeKey]
             } catch (e: Exception) {
               null
-            }) ?: 256
+            })?.coerceAtMost(100) ?: 100
           }
           .first()
     }
@@ -360,7 +360,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
 
   override fun newImageLoader(context: PlatformContext): ImageLoader {
     val cacheSize =
-      cachedCoilCacheSize
+      (cachedCoilCacheSize?.coerceAtMost(100))
         ?: runBlocking {
           dataStore.data
             .map {
@@ -368,7 +368,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
                 it[MaxImageCacheSizeKey]
               } catch (e: Exception) {
                 null
-              }) ?: 256
+              })?.coerceAtMost(100) ?: 100
             }
             .first()
         }

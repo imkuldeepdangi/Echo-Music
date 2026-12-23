@@ -75,6 +75,13 @@ private class EncryptedSecretsDataStore(
 
   private val migrationScheduled = AtomicBoolean(false)
 
+  /** Last decrypted snapshot, so synchronous get() reads do not re-read/re-decrypt. */
+  @Volatile var latestPlain: Preferences? = null
+    private set
+
+  @Volatile private var lastStored: Preferences? = null
+  @Volatile private var lastDecrypted: Preferences? = null
+
   override val data: Flow<Preferences> =
     delegate.data
       .map { stored ->
@@ -86,7 +93,7 @@ private class EncryptedSecretsDataStore(
               .onFailure { migrationScheduled.set(false) }
           }
         }
-        stored.decryptSecrets()
+        stored.decryptSecrets().also { latestPlain = it }
       }
       .distinctUntilChanged()
 
@@ -100,7 +107,7 @@ private class EncryptedSecretsDataStore(
       updated.encryptSecrets()
     }
     // Callers (e.g. edit {}) expect the preferences they wrote, i.e. plaintext.
-    return plainResult ?: data.first()
+    return (plainResult ?: data.first()).also { latestPlain = it }
   }
 
   private fun Preferences.hasLegacyPlaintextSecret(): Boolean =
@@ -112,6 +119,16 @@ private class EncryptedSecretsDataStore(
     }
 
   private fun Preferences.decryptSecrets(): Preferences {
+    // Same stored snapshot as last time: reuse the decrypted copy instead of
+    // decrypting every secret again on each read/emission.
+    if (this == lastStored) lastDecrypted?.let { return it }
+    val decrypted = decryptSecretsUncached()
+    lastStored = this
+    lastDecrypted = decrypted
+    return decrypted
+  }
+
+  private fun Preferences.decryptSecretsUncached(): Preferences {
     val secrets =
       asMap().filterKeys { it.name in SECRET_PREFERENCE_KEYS }
     if (secrets.none { (_, value) -> value is String && SecretCrypto.isEncrypted(value) }) {
@@ -148,26 +165,23 @@ private class EncryptedSecretsDataStore(
   }
 }
 
-operator fun <T> DataStore<Preferences>.get(key: Preferences.Key<T>): T? =
-  runBlocking(Dispatchers.IO) {
+operator fun <T> DataStore<Preferences>.get(key: Preferences.Key<T>): T? {
+  // Fast path: a decrypted snapshot already exists, serve from memory instead
+  // of blocking on a fresh DataStore read (and secret decryption) every time.
+  (this as? EncryptedSecretsDataStore)?.latestPlain?.let { return it[key] }
+  return runBlocking(Dispatchers.IO) {
     (try {
       data.first()[key]
     } catch (e: Exception) {
       null
     })
   }
+}
 
 fun <T> DataStore<Preferences>.get(
   key: Preferences.Key<T>,
   defaultValue: T,
-): T =
-  runBlocking(Dispatchers.IO) {
-    (try {
-      data.first()[key]
-    } catch (e: Exception) {
-      null
-    }) ?: defaultValue
-  }
+): T = get(key) ?: defaultValue
 
 fun <T> preference(
   context: Context,

@@ -158,7 +158,9 @@ object AppModule {
     @ApplicationContext context: Context,
     databaseProvider: DatabaseProvider,
   ): SimpleCache {
-    val cacheSize = context.dataStore[MaxSongCacheSizeKey] ?: 512
+    // KD Music v1.0.7: leaner default and cap (was 512 MB); -1 = unlimited stays respected.
+    val storedCacheSize = context.dataStore[MaxSongCacheSizeKey] ?: 200
+    val cacheSize = if (storedCacheSize == -1) -1 else storedCacheSize.coerceAtMost(200)
     return SimpleCache(
       context.filesDir.resolve("exoplayer"),
       when (cacheSize) {
