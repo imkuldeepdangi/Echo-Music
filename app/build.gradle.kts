@@ -59,8 +59,8 @@ android {
     applicationId = appApplicationId
     minSdk = 26
     targetSdk = 36
-    versionCode = 179
-    versionName = "1.0.5"
+    versionCode = 180
+    versionName = "1.0.6"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
@@ -224,7 +224,12 @@ android {
     checkDependencies = false
   }
 
-  androidResources { generateLocaleConfig = true }
+  androidResources {
+    generateLocaleConfig = true
+    // KD Music v1.0.6: ship only the locales KD Music targets; other locales fall
+    // back to the default (English) resources instead of bloating resources.arsc.
+    localeFilters += listOf("en", "hi", "pa", "bn", "ta", "te", "ml", "as")
+  }
 
   packaging {
     jniLibs {
@@ -240,6 +245,13 @@ android {
       excludes += "META-INF/INDEX.LIST"
       excludes += "META-INF/io.netty.versions.properties"
       excludes += "META-INF/DEPENDENCIES"
+      // KD Music v1.0.6: dead resources from transitive deps (narrow excludes only).
+      // BouncyCastle post-quantum tables + x509 message bundles are never read;
+      // the .proto sources duplicate the generated protobuf lite classes.
+      excludes += "org/bouncycastle/pqc/**"
+      excludes += "org/bouncycastle/x509/*.properties"
+      excludes += "google/protobuf/*.proto"
+      excludes += "src/google/protobuf/*.proto"
     }
   }
 }
@@ -329,7 +341,6 @@ dependencies {
   "gmsImplementation"(libs.cast.framework)
 
   implementation(libs.room.runtime)
-  implementation(libs.kuromoji.ipadic)
   implementation(libs.tinypinyin)
 
   implementation(libs.room.ktx)

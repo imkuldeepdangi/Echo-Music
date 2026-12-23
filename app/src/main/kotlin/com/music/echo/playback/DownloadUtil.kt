@@ -156,6 +156,9 @@ constructor(
                   videoId = mediaId,
                   audioQuality = AudioQuality.AUTO,
                   connectivityManager = connectivityManager,
+                  // A download is a kept file: don't cap it to 64 kbps just because the
+                  // current link is metered (downloads are Wi-Fi-only by default anyway).
+                  capAutoOnSlowNetwork = false,
                 )
               }
             }

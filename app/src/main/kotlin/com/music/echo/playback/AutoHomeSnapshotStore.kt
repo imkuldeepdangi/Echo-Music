@@ -26,11 +26,11 @@ import timber.log.Timber
  * Only the fields the Auto tree uses are stored (songs and playlists), so the innertube models do
  * not need to be serializable.
  */
-class AutoHomeSnapshotStore(context: Context) {
+class AutoHomeSnapshotStore(context: Context, fileName: String = FILE_NAME) {
 
   data class Snapshot(val sections: List<HomePage.Section>, val lastSeenMs: Map<String, Long>)
 
-  private val file = File(context.filesDir, FILE_NAME)
+  private val file = File(context.filesDir, fileName)
 
   /** The stored snapshot, or null when there is none or it belongs to another account. */
   fun load(account: String): Snapshot? =
@@ -91,7 +91,7 @@ class AutoHomeSnapshotStore(context: Context) {
             ),
         )
       }
-      val tmp = File(file.parentFile, "$FILE_NAME.tmp")
+      val tmp = File(file.parentFile, "${file.name}.tmp")
       tmp.writeText(JSONObject().put("account", account).put("sections", array).toString())
       if (!tmp.renameTo(file)) tmp.delete()
     } catch (e: Exception) {

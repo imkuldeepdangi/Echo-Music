@@ -90,6 +90,16 @@ class InnerTube {
             ),
           )
 
+          // OkHttp runs 5 requests per host at a time: when the app opens the home feed takes them
+          // all, and what is typed in the search waited seconds in line behind it. HTTP/2 carries
+          // them on one connection.
+          dispatcher(
+            okhttp3.Dispatcher().apply {
+              maxRequests = 64
+              maxRequestsPerHost = 32
+            },
+          )
+
           // Timeout configurations
           connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
           readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
@@ -118,6 +128,24 @@ class InnerTube {
               response.request.newBuilder().header("Proxy-Authorization", auth).build()
             }
           }
+
+          // Honour the IPv4/IPv6 setting here too (playback and downloads already did).
+          // Read ipVersion per lookup so a runtime change applies without rebuilding the
+          // client; fall back to all addresses when the preferred family has none.
+          dns(
+            object : okhttp3.Dns {
+              override fun lookup(hostname: String): List<java.net.InetAddress> {
+                val addresses = okhttp3.Dns.SYSTEM.lookup(hostname)
+                return when (this@InnerTube.ipVersion) {
+                  com.music.innertube.models.IpVersion.IPV4 ->
+                    addresses.filterIsInstance<java.net.Inet4Address>().ifEmpty { addresses }
+                  com.music.innertube.models.IpVersion.IPV6 ->
+                    addresses.filterIsInstance<java.net.Inet6Address>().ifEmpty { addresses }
+                  com.music.innertube.models.IpVersion.AUTO -> addresses
+                }
+              }
+            },
+          )
         }
       }
 
@@ -160,10 +188,14 @@ class InnerTube {
       if (setLogin && client.loginSupported) {
         cookie?.let { cookie ->
           append("cookie", cookie)
-          if ("SAPISID" !in cookieMap) return@let
+          val sapisid =
+            cookieMap["SAPISID"]
+              ?: cookieMap["__Secure-3PAPISID"]
+              ?: cookieMap["__Secure-1PAPISID"]
+              ?: return@let
           val currentTime = System.currentTimeMillis() / 1000
           val sapisidHash =
-            sha1("$currentTime ${cookieMap["SAPISID"]} ${YouTubeClient.ORIGIN_YOUTUBE_MUSIC}")
+            sha1("$currentTime $sapisid ${YouTubeClient.ORIGIN_YOUTUBE_MUSIC}")
           append("Authorization", "SAPISIDHASH ${currentTime}_${sapisidHash}")
         }
       }
@@ -732,10 +764,14 @@ class InnerTube {
         append("Origin", YouTubeClient.ORIGIN_YOUTUBE_MUSIC)
         cookie?.let { cookie ->
           append("cookie", cookie)
-          if ("SAPISID" !in cookieMap) return@let
+          val sapisid =
+            cookieMap["SAPISID"]
+              ?: cookieMap["__Secure-3PAPISID"]
+              ?: cookieMap["__Secure-1PAPISID"]
+              ?: return@let
           val currentTime = System.currentTimeMillis() / 1000
           val sapisidHash =
-            sha1("$currentTime ${cookieMap["SAPISID"]} ${YouTubeClient.ORIGIN_YOUTUBE_MUSIC}")
+            sha1("$currentTime $sapisid ${YouTubeClient.ORIGIN_YOUTUBE_MUSIC}")
           append("Authorization", "SAPISIDHASH ${currentTime}_${sapisidHash}")
         }
       }
@@ -758,10 +794,14 @@ class InnerTube {
         append("Origin", YouTubeClient.ORIGIN_YOUTUBE_MUSIC)
         cookie?.let { cookie ->
           append("cookie", cookie)
-          if ("SAPISID" !in cookieMap) return@let
+          val sapisid =
+            cookieMap["SAPISID"]
+              ?: cookieMap["__Secure-3PAPISID"]
+              ?: cookieMap["__Secure-1PAPISID"]
+              ?: return@let
           val currentTime = System.currentTimeMillis() / 1000
           val sapisidHash =
-            sha1("$currentTime ${cookieMap["SAPISID"]} ${YouTubeClient.ORIGIN_YOUTUBE_MUSIC}")
+            sha1("$currentTime $sapisid ${YouTubeClient.ORIGIN_YOUTUBE_MUSIC}")
           append("Authorization", "SAPISIDHASH ${currentTime}_${sapisidHash}")
         }
       }
@@ -784,10 +824,14 @@ class InnerTube {
         append("Origin", YouTubeClient.ORIGIN_YOUTUBE_MUSIC)
         cookie?.let { cookie ->
           append("cookie", cookie)
-          if ("SAPISID" !in cookieMap) return@let
+          val sapisid =
+            cookieMap["SAPISID"]
+              ?: cookieMap["__Secure-3PAPISID"]
+              ?: cookieMap["__Secure-1PAPISID"]
+              ?: return@let
           val currentTime = System.currentTimeMillis() / 1000
           val sapisidHash =
-            sha1("$currentTime ${cookieMap["SAPISID"]} ${YouTubeClient.ORIGIN_YOUTUBE_MUSIC}")
+            sha1("$currentTime $sapisid ${YouTubeClient.ORIGIN_YOUTUBE_MUSIC}")
           append("Authorization", "SAPISIDHASH ${currentTime}_${sapisidHash}")
         }
       }

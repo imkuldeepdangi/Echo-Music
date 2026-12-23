@@ -23,9 +23,12 @@ import echo.music.iad1tya.utils.YTPlayerUtils.validateStatus
 import echo.music.iad1tya.utils.cipher.CipherDeobfuscator
 import echo.music.iad1tya.utils.potoken.PoTokenGenerator
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import timber.log.Timber
 
@@ -232,60 +235,179 @@ object YTPlayerUtils {
     playlistId: String? = null,
     audioQuality: AudioQuality,
     connectivityManager: ConnectivityManager,
+    // Downloads resolve with AUTO but must not be silently capped to low quality on a
+    // metered link; they opt out. Playback keeps the cap.
+    capAutoOnSlowNetwork: Boolean = true,
   ): Result<PlaybackData> = runCatching {
     val isLoggedIn = !com.music.innertube.YouTube.cookie.isNullOrBlank()
+    // AUTO means "adaptive based on connection": on a slow/metered link cap it at ~64 kbps
+    // so playback starts instead of stalling. An explicit user choice (HIGH/MEDIUM/LOW/...)
+    // is never overridden.
+    val slowOrMetered =
+      capAutoOnSlowNetwork &&
+        audioQuality == AudioQuality.AUTO &&
+        runCatching {
+            connectivityManager.isActiveNetworkMetered ||
+              ((connectivityManager
+                    .getNetworkCapabilities(connectivityManager.activeNetwork)
+                    ?.linkDownstreamBandwidthKbps ?: 0) in 1 until 500)
+          }
+          .getOrDefault(false)
     val targetMaxKbps =
-      if (isLoggedIn || audioQuality.permitsHigh()) {
-        audioQuality.maxKbps.coerceAtMost(320)
-      } else {
-        audioQuality.maxKbps.coerceAtMost(160)
+      when {
+        slowOrMetered -> 64
+        isLoggedIn || audioQuality.permitsHigh() -> audioQuality.maxKbps.coerceAtMost(320)
+        else -> audioQuality.maxKbps.coerceAtMost(160)
       }
+    if (slowOrMetered) {
+      Timber.tag(logTag).d("AUTO quality capped at 64 kbps on slow/metered network")
+    }
+    var primaryError: Throwable? = null
     val extracted =
-      echo.music.iad1tya.utils.InnerTubeXResolver.extract(
-        videoId = videoId,
-        maxKbps = targetMaxKbps,
-        requireM4a = false,
-      ) ?: throw Exception("No stream found via InnerTubeXResolver")
+      try {
+        echo.music.iad1tya.utils.InnerTubeXResolver.extract(
+          videoId = videoId,
+          maxKbps = targetMaxKbps,
+          requireM4a = false,
+        )
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Throwable) {
+        primaryError = e
+        Timber.tag(TAG).w(e, "InnerTubeXResolver failed for $videoId; trying fallback clients")
+        null
+      }
 
-    val realBitrate = extracted.bitrate ?: (extracted.kbps * 1000)
+    if (extracted != null) {
+      val realBitrate = extracted.bitrate ?: (extracted.kbps * 1000)
 
-    PlaybackData(
-      audioConfig =
-        com.music.innertube.models.response.PlayerResponse.PlayerConfig.AudioConfig(
-          loudnessDb = extracted.loudnessDb,
-          perceptualLoudnessDb = extracted.perceptualLoudnessDb,
-        ),
-      videoDetails = null,
-      playbackTracking = null,
-      format =
-        com.music.innertube.models.response.PlayerResponse.StreamingData.Format(
-          itag = if (extracted.itag > 0) extracted.itag else 251,
-          url = extracted.url,
-          mimeType = extracted.mimeType,
-          bitrate = realBitrate,
-          width = null,
-          height = null,
-          contentLength = extracted.contentLength,
-          quality = if (extracted.kbps >= 240) "high" else "medium",
-          fps = null,
-          qualityLabel = null,
-          averageBitrate = realBitrate,
-          audioQuality =
-            if (extracted.kbps >= 240) "AUDIO_QUALITY_HIGH" else "AUDIO_QUALITY_MEDIUM",
-          approxDurationMs = null,
-          audioSampleRate = extracted.sampleRate ?: 48000,
-          audioChannels = 2,
-          loudnessDb = extracted.loudnessDb,
-          lastModified = null,
-          signatureCipher = null,
-          cipher = null,
-          audioTrack = null,
-        ),
-      streamUrl = extracted.url,
-      streamExpiresInSeconds = 21600,
-      headers = extracted.headers,
-    )
+      return@runCatching PlaybackData(
+        audioConfig =
+          com.music.innertube.models.response.PlayerResponse.PlayerConfig.AudioConfig(
+            loudnessDb = extracted.loudnessDb,
+            perceptualLoudnessDb = extracted.perceptualLoudnessDb,
+          ),
+        videoDetails = null,
+        playbackTracking = null,
+        format =
+          com.music.innertube.models.response.PlayerResponse.StreamingData.Format(
+            itag = if (extracted.itag > 0) extracted.itag else 251,
+            url = extracted.url,
+            mimeType = extracted.mimeType,
+            bitrate = realBitrate,
+            width = null,
+            height = null,
+            contentLength = extracted.contentLength,
+            quality = if (extracted.kbps >= 240) "high" else "medium",
+            fps = null,
+            qualityLabel = null,
+            averageBitrate = realBitrate,
+            audioQuality =
+              if (extracted.kbps >= 240) "AUDIO_QUALITY_HIGH" else "AUDIO_QUALITY_MEDIUM",
+            approxDurationMs = null,
+            audioSampleRate = extracted.sampleRate ?: 48000,
+            audioChannels = 2,
+            loudnessDb = extracted.loudnessDb,
+            lastModified = null,
+            signatureCipher = null,
+            cipher = null,
+            audioTrack = null,
+          ),
+        streamUrl = extracted.url,
+        streamExpiresInSeconds = 21600,
+        headers = extracted.headers,
+      )
+    }
+
+    // targetMaxKbps already carries the Part A AUTO 64 kbps slow/metered cap (and the
+    // logged-out 160 kbps ceiling); the fallback must honour the same ceiling instead of
+    // silently upgrading a capped playback to the highest rung. Downloads pass
+    // capAutoOnSlowNetwork = false, so their targetMaxKbps is uncapped here too.
+    fallbackPlaybackResponse(
+      videoId = videoId,
+      playlistId = playlistId,
+      audioQuality = audioQuality,
+      targetMaxKbps = targetMaxKbps,
+      connectivityManager = connectivityManager,
+      isLoggedIn = isLoggedIn,
+    ) ?: throw (primaryError ?: Exception("No stream found via InnerTubeXResolver or fallbacks"))
   }
+
+  private suspend fun fallbackPlaybackResponse(
+    videoId: String,
+    playlistId: String?,
+    audioQuality: AudioQuality,
+    targetMaxKbps: Int,
+    connectivityManager: ConnectivityManager,
+    isLoggedIn: Boolean,
+  ): PlaybackData? =
+    withContext(Dispatchers.IO) {
+      val isPrivateTrack = playlistId == "MLPT" || playlistId?.contains("MLPT") == true
+      val startIndex =
+        if (isPrivateTrack) PRIVATE_TRACK_STREAM_START_INDEX else NORMAL_CONTENT_STREAM_START_INDEX
+      var cachedSignatureTimestamp: Int? = null
+      var signatureTimestampFetched = false
+
+      for (index in startIndex until STREAM_FALLBACK_CLIENTS.size) {
+        val client = STREAM_FALLBACK_CLIENTS[index]
+        if (client.loginRequired && !isLoggedIn) continue
+
+        val sts =
+          if (client.useSignatureTimestamp) {
+            if (!signatureTimestampFetched) {
+              signatureTimestampFetched = true
+              cachedSignatureTimestamp = getSignatureTimestampOrNull(videoId).timestamp
+            }
+            cachedSignatureTimestamp
+          } else null
+
+        val poToken =
+          if (client.useWebPoTokens) {
+            YouTube.visitorData?.let { visitorData ->
+              runCatching {
+                  poTokenGenerator.getWebClientPoToken(videoId, visitorData)?.playerRequestPoToken
+                }
+                .getOrNull()
+            }
+          } else null
+
+        val response =
+          YouTube.player(
+              videoId = videoId,
+              playlistId = playlistId,
+              client = client,
+              signatureTimestamp = sts,
+              poToken = poToken,
+            )
+            .getOrNull() ?: continue
+
+        if (response.playabilityStatus.status != "OK") continue
+        val format = findFormat(response, audioQuality, connectivityManager, targetMaxKbps)
+          ?: continue
+        val (streamUrl, headers) =
+          findUrlOrNull(
+            format = format,
+            videoId = videoId,
+            playerResponse = response,
+            skipNewPipe = false,
+            tryInnerTubeX = false,
+          ) ?: continue
+
+        if (!validateStatus(streamUrl, format.contentLength, client.clientName)) continue
+
+        Timber.tag(TAG).i("Fallback stream resolved for $videoId via ${client.clientName}")
+        return@withContext PlaybackData(
+          audioConfig = response.playerConfig?.audioConfig,
+          videoDetails = response.videoDetails,
+          playbackTracking = response.playbackTracking,
+          format = format,
+          streamUrl = streamUrl,
+          streamExpiresInSeconds = response.streamingData?.expiresInSeconds ?: 21600,
+          headers = headers,
+        )
+      }
+      null
+    }
 
   suspend fun playerResponseForMetadata(
     videoId: String,
@@ -350,10 +472,13 @@ object YTPlayerUtils {
     playerResponse: PlayerResponse,
     audioQuality: AudioQuality,
     connectivityManager: ConnectivityManager,
+    targetMaxKbps: Int,
   ): PlayerResponse.StreamingData.Format? {
     Timber.tag(logTag)
       .d(
-        "Finding format with audioQuality: $audioQuality, network metered: ${connectivityManager.isActiveNetworkMetered}, forceOpus: $forceOpusEnabled",
+        "Finding format with audioQuality: $audioQuality, targetMaxKbps: $targetMaxKbps, " +
+          "network metered: ${connectivityManager.isActiveNetworkMetered}, " +
+          "forceOpus: $forceOpusEnabled",
       )
 
     var availableFormats =
@@ -369,9 +494,20 @@ object YTPlayerUtils {
       }
     }
 
-    val format = availableFormats.maxByOrNull {
-      it.bitrate * 1 + (if (it.mimeType.startsWith("audio/webm")) 10240 else 0)
-    }
+    // Honour the caller's ceiling (incl. the AUTO 64 kbps slow/metered cap). Nominal rungs
+    // overshoot their label slightly (itag 250 ~70 kbps is the "64 kbps" rung, 251 can report
+    // just over 160 kbps), so allow 15% headroom; if every rung is above the ceiling, take the
+    // lowest rung rather than failing playback outright.
+    val ceilingBps = targetMaxKbps.toLong() * 1000L * 115L / 100L
+    val withinCeiling = availableFormats.filter { it.bitrate.toLong() <= ceilingBps }
+    val format =
+      if (withinCeiling.isNotEmpty()) {
+        withinCeiling.maxByOrNull {
+          it.bitrate * 1 + (if (it.mimeType.startsWith("audio/webm")) 10240 else 0)
+        }
+      } else {
+        availableFormats.minByOrNull { it.bitrate }
+      }
 
     if (format != null) {
       Timber.tag(logTag).d("Selected format: ${format.mimeType}, bitrate: ${format.bitrate}")
@@ -504,6 +640,7 @@ object YTPlayerUtils {
     videoId: String,
     playerResponse: PlayerResponse,
     skipNewPipe: Boolean = false,
+    tryInnerTubeX: Boolean = true,
   ): Pair<String, Map<String, String>?>? {
     val engine = playbackEngine
     Timber.tag(logTag)
@@ -518,14 +655,17 @@ object YTPlayerUtils {
     }
 
     // --- InnerTubeX Path ---
-    try {
-      val extracted = InnerTubeXResolver.extract(videoId, format.bitrate / 1000)
-      if (extracted != null) {
-        Timber.tag(logTag).d("Stream URL obtained via InnerTubeX (client: ${extracted.clientName})")
-        return extracted.url to extracted.headers
+    if (tryInnerTubeX) {
+      try {
+        val extracted = InnerTubeXResolver.extract(videoId, format.bitrate / 1000)
+        if (extracted != null) {
+          Timber.tag(logTag)
+            .d("Stream URL obtained via InnerTubeX (client: ${extracted.clientName})")
+          return extracted.url to extracted.headers
+        }
+      } catch (e: Exception) {
+        Timber.tag(logTag).e(e, "InnerTubeX extraction failed")
       }
-    } catch (e: Exception) {
-      Timber.tag(logTag).e(e, "InnerTubeX extraction failed")
     }
 
     // --- PoToken / CipherDeobfuscator path ---

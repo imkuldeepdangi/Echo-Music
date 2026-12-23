@@ -2293,6 +2293,28 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     }
     dspController.addSpatialReverb(spatialReverb)
 
+    // Adaptive buffering, decided when the player is built (createExoPlayer runs before
+    // connectivityManager is initialised, so ask the system service directly). On a slow or
+    // metered link the old 150/500ms start thresholds caused play->stall->rebuffer loops and
+    // the 6-minute read-ahead starved everything else; wait for 1.5s (3s after a rebuffer)
+    // and keep ~30s buffered instead. Unmetered Wi-Fi keeps the previous near-instant start.
+    // A network switch mid-session is picked up at the next player build (e.g. crossfade).
+    val slowOrMetered =
+      runCatching {
+          val cm = getSystemService(ConnectivityManager::class.java)
+          cm != null &&
+            (cm.isActiveNetworkMetered ||
+              ((cm.getNetworkCapabilities(cm.activeNetwork)?.linkDownstreamBandwidthKbps ?: 0) in
+                1 until 500))
+        }
+        .getOrDefault(false)
+    val (minBufferMs, maxBufferMs, bufferForPlaybackMs, bufferAfterRebufferMs) =
+      if (slowOrMetered) {
+        listOf(30_000, 120_000, 1_500, 3_000)
+      } else {
+        listOf(360_000, 360_000, 150, 500)
+      }
+
     val player =
       ExoPlayer.Builder(this)
         .setMediaSourceFactory(createMediaSourceFactory())
@@ -2302,10 +2324,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         .setLoadControl(
           DefaultLoadControl.Builder()
             .setBufferDurationsMs(
-              360_000, // min buffer: 6 minutes (will fetch heavily ahead)
-              360_000, // max buffer: 6 minutes
-              150, // bufferForPlaybackMs: 150ms for near-instant zero-latency startup
-              500, // bufferForPlaybackAfterRebufferMs: 500ms
+              minBufferMs,
+              maxBufferMs,
+              bufferForPlaybackMs,
+              bufferAfterRebufferMs,
             )
             .setPrioritizeTimeOverSizeThresholds(true)
             .build(),

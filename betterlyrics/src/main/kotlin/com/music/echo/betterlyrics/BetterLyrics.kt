@@ -3,7 +3,7 @@ package echo.music.iad1tya.betterlyrics
 import echo.music.iad1tya.betterlyrics.models.TTMLResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -15,7 +15,7 @@ import kotlinx.serialization.json.Json
 
 object BetterLyrics {
   private val client by lazy {
-    HttpClient(CIO) {
+    HttpClient(OkHttp) {
       install(ContentNegotiation) {
         json(
           Json {

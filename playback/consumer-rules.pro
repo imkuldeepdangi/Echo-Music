@@ -1,5 +1,2 @@
-# ONNX Runtime (Beat This! beat tracking): its JNI code finds these classes, fields and methods
-# by name; renamed or removed by R8 the native run() aborts the process.
--keep class ai.onnxruntime.** { *; }
--keepclasseswithmembernames class ai.onnxruntime.** { native <methods>; }
--dontwarn ai.onnxruntime.**
+# KD Music v1.0.6: ONNX Runtime keep rules removed; the runtime and its models
+# were dropped in v1.0.4 (BeatThisTracker/StemSeparator/VocalDetector are stubs).

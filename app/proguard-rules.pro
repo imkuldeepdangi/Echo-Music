@@ -112,9 +112,6 @@
 -dontwarn java.beans.Introspector
 -dontwarn java.beans.PropertyDescriptor
 
-# Keep all classes within the kuromoji package
--keep class com.atilika.kuromoji.** { *; }
-
 ## Queue Persistence Rules
 # Keep queue-related classes to prevent serialization issues in release builds
 -keep class echo.music.iad1tya.models.PersistQueue { *; }
@@ -184,9 +181,3 @@
 -keepclasseswithmembers class echo.music.iad1tya.listentogether.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
-
-# ONNX Runtime (Beat This! beat tracking): its JNI code finds these classes, fields and methods
-# by name; renamed or removed by R8 the native run() aborts the process.
--keep class ai.onnxruntime.** { *; }
--keepclasseswithmembernames class ai.onnxruntime.** { native <methods>; }
--dontwarn ai.onnxruntime.**

@@ -42,6 +42,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -473,6 +474,7 @@ fun HomeScreen(
   val selectedChip by viewModel.selectedChip.collectAsState()
 
   val isLoading: Boolean by viewModel.isLoading.collectAsState()
+  val homeLoadError by viewModel.homeLoadError.collectAsState()
   val isMoodAndGenresLoading = isLoading && explorePage?.moodAndGenres == null
   val isRefreshing by viewModel.isRefreshing.collectAsState()
   val isRandomizing by viewModel.isRandomizing.collectAsState()
@@ -920,6 +922,27 @@ fun HomeScreen(
                     modifier = Modifier.width(72.dp),
                   )
                 }
+              }
+            }
+          }
+        }
+
+        // Critical Home fetch failed with nothing to show (slow/offline start): say so and
+        // offer Retry instead of leaving a blank screen. Local shelves still render below.
+        if (homeLoadError != null && !isLoading && selectedChip == null) {
+          item(key = "home_load_error") {
+            Column(
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = Arrangement.spacedBy(12.dp),
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp),
+            ) {
+              Text(
+                text = homeLoadError.orEmpty(),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+              Button(onClick = { viewModel.refresh() }, enabled = !isRefreshing) {
+                Text(text = stringResource(R.string.retry))
               }
             }
           }

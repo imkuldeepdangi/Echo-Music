@@ -27,6 +27,14 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import java.io.File
+import java.io.IOException
+import java.net.Inet4Address
+import java.net.Inet6Address
+import java.net.InetAddress
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -157,6 +165,45 @@ object InnerTubeXResolver {
 
   private val http =
     HttpClient(OkHttp) {
+      engine {
+        config {
+          // This client is built before App applies the proxy/IP-version settings, and both
+          // can change at runtime, so read them per connection instead of capturing them
+          // here. Without this, stream extraction ignored the user's proxy and IPv4/IPv6
+          // choice while every other request honoured them.
+          proxySelector(
+            object : ProxySelector() {
+              override fun select(uri: URI?): List<Proxy> =
+                com.music.innertube.YouTube.proxy?.let { listOf(it) }
+                  ?: ProxySelector.getDefault()?.select(uri)
+                  ?: listOf(Proxy.NO_PROXY)
+
+              override fun connectFailed(uri: URI?, sa: SocketAddress?, ioe: IOException?) {
+                ProxySelector.getDefault()?.connectFailed(uri, sa, ioe)
+              }
+            },
+          )
+          proxyAuthenticator { _, response ->
+            com.music.innertube.YouTube.proxyAuth?.let { auth ->
+              response.request.newBuilder().header("Proxy-Authorization", auth).build()
+            } ?: response.request
+          }
+          dns(
+            object : okhttp3.Dns {
+              override fun lookup(hostname: String): List<InetAddress> {
+                val addresses = okhttp3.Dns.SYSTEM.lookup(hostname)
+                return when (com.music.innertube.YouTube.ipVersion) {
+                  com.music.innertube.models.IpVersion.IPV4 ->
+                    addresses.filterIsInstance<Inet4Address>().ifEmpty { addresses }
+                  com.music.innertube.models.IpVersion.IPV6 ->
+                    addresses.filterIsInstance<Inet6Address>().ifEmpty { addresses }
+                  com.music.innertube.models.IpVersion.AUTO -> addresses
+                }
+              }
+            },
+          )
+        }
+      }
       install(ContentNegotiation) {
         json(
           Json {
@@ -338,7 +385,11 @@ object InnerTubeXResolver {
   private const val LOW_KBPS = 64
   private const val EXCLUDE_MS = 10 * 60 * 1000L
   private const val MAX_REMEMBERED = 64
-  /** Off the cold-start path; the first tap on a track is rarely sooner. */
-  private const val WARM_DELAY_MS = 2_000L
+  /**
+   * Off the cold-start path: 10s, so prewarm (player config + EJS solver + BotGuard WebView)
+   * does not compete with the critical Home fetch on a slow link. First play still warms on
+   * demand via extract().
+   */
+  private const val WARM_DELAY_MS = 10_000L
   private const val KEPT_PLAYERS = 3
 }
